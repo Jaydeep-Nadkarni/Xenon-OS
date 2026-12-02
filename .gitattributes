@@ -1,0 +1,5 @@
+# The tree is built inside WSL/Linux: keep LF line endings regardless of the
+# Windows checkout settings (CRLF breaks shell scripts and Make recipes).
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary

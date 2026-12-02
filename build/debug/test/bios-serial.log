@@ -9,12 +9,13 @@ Engineered for Speed.
 [XENON] CPU: 12th Gen Intel(R) Core(TM) i3-1215U
 [XENON] CPU state verified: long mode, 4-level paging, WP, NX
 [XENON] warning: TSC is not invariant; timings may drift with frequency scaling
-[XENON] TSC frequency: 2495137 kHz (from bootloader)
+[XENON] TSC frequency: 2497928 kHz (from bootloader)
 [XENON] Memory map: 18 entries, 510.4 MiB usable
 [XENON] Framebuffer initialized: 1280x800, 32 bpp, 156x40 text console
 [XENON] Keyboard: PS/2 controller detected (polled)
-[XENON] Kernel initialization complete in 25415 us.
-[XENON] Bootloader: 147142 us (init -> kernel entry)
+[XENON] Kernel initialization complete in 15905 us.
+[XENON] Init phases (us): early-log 2387 bootinfo 22 cpu 5472 fb-draw 5456 log-replay 1577 input 988
+[XENON] Bootloader: 156870 us (init -> kernel entry)
 [XENON] XENON OS successfully booted.
 Type 'help' for a list of commands.
 xenon> help
@@ -47,10 +48,10 @@ System information
   Keyboard       PS/2 (i8042, polled)
   HHDM offset    0xffff800000000000
   Kernel base    phys 0x000000001ff72000, virt 0xffffffff80000000
-  Boot date      2026-12-02 18:05:28 UTC (RTC)
-  TSC frequency  2495.137 MHz
-  Uptime         0.878 s since kernel entry
-  Loader time    147.142 ms (Limine init -> kernel entry)
+  Boot date      2026-12-02 18:09:22 UTC (RTC)
+  TSC frequency  2497.928 MHz
+  Uptime         0.713 s since kernel entry
+  Loader time    156.870 ms (Limine init -> kernel entry)
 xenon> meminfo
 Physical memory map
   Base                Length              Size        Type
@@ -80,7 +81,7 @@ Totals by type
   Framebuffer             3.9 MiB
   Reserved (mapped)       16.0 KiB
 Kernel image (loaded)
-  Total          95.6 KiB  (text 19.0 KiB, rodata 6.8 KiB, data 0 B, bss 63.6 KiB)
+  Total          95.6 KiB  (text 19.4 KiB, rodata 6.9 KiB, data 0 B, bss 63.6 KiB)
   No physical memory manager yet (V0.3): usable RAM is not allocated.
 xenon> frobnicate now
 unknown command: frobnicate (type 'help' for a list)

@@ -1,0 +1,128 @@
+XENON OS
+Engineered for Speed.
+
+[XENON] Booting kernel...
+[XENON] Architecture: x86_64
+[XENON] Version: 0.1.0 (release build)
+[XENON] Bootloader: Limine 12.11.3, Limine base revision 6, firmware BIOS
+[XENON] Initializing kernel...
+[XENON] CPU: 12th Gen Intel(R) Core(TM) i3-1215U
+[XENON] CPU state verified: long mode, 4-level paging, WP, NX
+[XENON] warning: TSC is not invariant; timings may drift with frequency scaling
+[XENON] TSC frequency: 2496779 kHz (from bootloader)
+[XENON] Memory map: 18 entries, 510.4 MiB usable
+[XENON] Framebuffer initialized: 1280x800, 32 bpp, 156x40 text console
+[XENON] Keyboard: PS/2 controller detected (polled)
+[XENON] Kernel initialization complete in 17558 us.
+[XENON] Init phases (us): early-log 2523 bootinfo 28 cpu 7153 fb-draw 5735 log-replay 1341 input 776
+[XENON] Bootloader: 145677 us (init -> kernel entry)
+[XENON] XENON OS successfully booted.
+Type 'help' for a list of commands.
+xenon> help
+Commands
+  help             List available commands
+  clear            Clear the screen
+  info             Show CPU, firmware, display and boot info
+  version          Show kernel version and build
+  meminfo          Show the physical memory map
+  reboot           Reset the machine
+  panic [message]  Trigger a kernel panic (diagnostics)
+  Keys: Backspace, Ctrl+U (kill line), Ctrl+C (cancel), Ctrl+L (clear)
+xenon> version
+XENON OS 0.1.0  (V0.1 Bootable Foundation)
+  Build          release, x86_64
+  Compiler       GCC 15.3.0
+  Boot protocol  Limine, base revision 6
+xenon> info
+System information
+  OS             XENON OS 0.1.0 (release)
+  Architecture   x86_64
+  CPU            12th Gen Intel(R) Core(TM) i3-1215U
+  CPU vendor     GenuineIntel, family 0x6 model 0x9a stepping 4
+  CPU features   TSC yes (invariant no), NX yes, hypervisor yes
+  Paging         4-level, WP on, NX on
+  Firmware       BIOS
+  Bootloader     Limine 12.11.3, base revision 6
+  Framebuffer    1280x800, 32 bpp, pitch 5120 (console 156x40 cells)
+  Serial         COM1, 115200 8N1
+  Keyboard       PS/2 (i8042, polled)
+  HHDM offset    0xffff800000000000
+  Kernel base    phys 0x000000001ff70000, virt 0xffffffff80000000
+  Boot date      2026-12-02 18:09:52 UTC (RTC)
+  TSC frequency  2496.779 MHz
+  Uptime         0.556 s since kernel entry
+  Loader time    145.677 ms (Limine init -> kernel entry)
+xenon> meminfo
+Physical memory map
+  Base                Length              Size        Type
+  0x0000000000001000  0x0000000000079000  484.0 KiB   Bootloader reclaimable
+  0x000000000007a000  0x0000000000025000  148.0 KiB   Usable
+  0x000000000009fc00  0x0000000000000400  1.0 KiB     Reserved
+  0x00000000000f0000  0x0000000000005000  20.0 KiB    Reserved
+  0x00000000000f5000  0x0000000000001000  4.0 KiB     Reserved (mapped)
+  0x00000000000f6000  0x000000000000a000  40.0 KiB    Reserved
+  0x0000000000100000  0x000000001fe37000  510.2 MiB   Usable
+  0x000000001ff37000  0x0000000000039000  228.0 KiB   Bootloader reclaimable
+  0x000000001ff70000  0x0000000000019000  100.0 KiB   Kernel and modules
+  0x000000001ff89000  0x0000000000056000  344.0 KiB   Bootloader reclaimable
+  0x000000001ffdf000  0x0000000000001000  4.0 KiB     Reserved
+  0x000000001ffe0000  0x0000000000003000  12.0 KiB    Reserved (mapped)
+  0x000000001ffe3000  0x000000000001d000  116.0 KiB   Reserved
+  0x00000000b0000000  0x0000000010000000  256.0 MiB   Reserved
+  0x00000000fd000000  0x00000000003e8000  3.9 MiB     Framebuffer
+  0x00000000fed1c000  0x0000000000004000  16.0 KiB    Reserved
+  0x00000000feffc000  0x0000000000004000  16.0 KiB    Reserved
+  0x00000000fffc0000  0x0000000000040000  256.0 KiB   Reserved
+Totals by type
+  Usable                  510.4 MiB
+  Reserved                256.5 MiB
+  Bootloader reclaimable  1.0 MiB
+  Kernel and modules      100.0 KiB
+  Framebuffer             3.9 MiB
+  Reserved (mapped)       16.0 KiB
+Kernel image (loaded)
+  Total          99.6 KiB  (text 20.6 KiB, rodata 7.7 KiB, data 0 B, bss 63.6 KiB)
+  No physical memory manager yet (V0.3): usable RAM is not allocated.
+xenon> frobnicate now
+unknown command: frobnicate (type 'help' for a list)
+xenon>    
+xenon> hep  elp
+Commands
+  help             List available commands
+  clear            Clear the screen
+  info             Show CPU, firmware, display and boot info
+  version          Show kernel version and build
+  meminfo          Show the physical memory map
+  reboot           Reset the machine
+  panic [message]  Trigger a kernel panic (diagnostics)
+  Keys: Backspace, Ctrl+U (kill line), Ctrl+C (cancel), Ctrl+L (clear)
+xenon> he  help
+Commands
+  help             List available commands
+  clear            Clear the screen
+  info             Show CPU, firmware, display and boot info
+  version          Show kernel version and build
+  meminfo          Show the physical memory map
+  reboot           Reset the machine
+  panic [message]  Trigger a kernel panic (diagnostics)
+  Keys: Backspace, Ctrl+U (kill line), Ctrl+C (cancel), Ctrl+L (clear)
+xenon> help
+Commands
+  help             List available commands
+  clear            Clear the screen
+  info             Show CPU, firmware, display and boot info
+  version          Show kernel version and build
+  meminfo          Show the physical memory map
+  reboot           Reset the machine
+  panic [message]  Trigger a kernel panic (diagnostics)
+  Keys: Backspace, Ctrl+U (kill line), Ctrl+C (cancel), Ctrl+L (clear)
+xenon> version
+XENON OS 0.1.0  (V0.1 Bootable Foundation)
+  Build          release, x86_64
+  Compiler       GCC 15.3.0
+  Boot protocol  Limine, base revision 6
+xenon> HeLp
+unknown command: HeLp (type 'help' for a list)
+xenon> clear
+[2J[Hxenon> reboot
+Rebooting...
