@@ -9,12 +9,12 @@ Engineered for Speed.
 [XENON] CPU: 12th Gen Intel(R) Core(TM) i3-1215U
 [XENON] CPU state verified: long mode, 4-level paging, WP, NX
 [XENON] warning: TSC is not invariant; timings may drift with frequency scaling
-[XENON] TSC frequency: 2496067 kHz (from bootloader)
+[XENON] TSC frequency: 2495137 kHz (from bootloader)
 [XENON] Memory map: 18 entries, 510.4 MiB usable
 [XENON] Framebuffer initialized: 1280x800, 32 bpp, 156x40 text console
 [XENON] Keyboard: PS/2 controller detected (polled)
-[XENON] Kernel initialization complete in 23599 us.
-[XENON] Bootloader: 199014 us (init -> kernel entry)
+[XENON] Kernel initialization complete in 25415 us.
+[XENON] Bootloader: 147142 us (init -> kernel entry)
 [XENON] XENON OS successfully booted.
 Type 'help' for a list of commands.
 xenon> help
@@ -47,10 +47,10 @@ System information
   Keyboard       PS/2 (i8042, polled)
   HHDM offset    0xffff800000000000
   Kernel base    phys 0x000000001ff72000, virt 0xffffffff80000000
-  Boot date      2026-12-02 18:04:57 UTC (RTC)
-  TSC frequency  2496.067 MHz
-  Uptime         0.722 s since kernel entry
-  Loader time    199.014 ms (Limine init -> kernel entry)
+  Boot date      2026-12-02 18:05:28 UTC (RTC)
+  TSC frequency  2495.137 MHz
+  Uptime         0.878 s since kernel entry
+  Loader time    147.142 ms (Limine init -> kernel entry)
 xenon> meminfo
 Physical memory map
   Base                Length              Size        Type
@@ -120,4 +120,8 @@ XENON OS 0.1.0  (V0.1 Bootable Foundation)
   Build          debug, x86_64
   Compiler       GCC 15.3.0
   Boot protocol  Limine, base revision 6
-xenon> 
+xenon> HeLp
+unknown command: HeLp (type 'help' for a list)
+xenon> clear
+[2J[Hxenon> reboot
+Rebooting...

@@ -9,12 +9,12 @@ Engineered for Speed.
 [XENON] CPU: 12th Gen Intel(R) Core(TM) i3-1215U
 [XENON] CPU state verified: long mode, 4-level paging, WP, NX
 [XENON] warning: TSC is not invariant; timings may drift with frequency scaling
-[XENON] TSC frequency: 2481244 kHz (from bootloader)
+[XENON] TSC frequency: 2495307 kHz (from bootloader)
 [XENON] Memory map: 18 entries, 510.4 MiB usable
 [XENON] Framebuffer initialized: 1280x800, 32 bpp, 156x40 text console
 [XENON] Keyboard: PS/2 controller detected (polled)
-[XENON] Kernel initialization complete in 25476 us.
-[XENON] Bootloader: 216386 us (init -> kernel entry)
+[XENON] Kernel initialization complete in 53224 us.
+[XENON] Bootloader: 433000 us (init -> kernel entry)
 [XENON] XENON OS successfully booted.
 Type 'help' for a list of commands.
 xenon> panic integration test
