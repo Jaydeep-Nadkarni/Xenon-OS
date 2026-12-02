@@ -11,12 +11,13 @@ Engineered for Speed.
 [XENON] CPU: 12th Gen Intel(R) Core(TM) i3-1215U
 [XENON] CPU state verified: long mode, 4-level paging, WP, NX
 [XENON] warning: TSC is not invariant; timings may drift with frequency scaling
-[XENON] TSC frequency: 2498534 kHz (from bootloader)
+[XENON] TSC frequency: 2500350 kHz (from bootloader)
 [XENON] Memory map: 34 entries, 467.6 MiB usable
 [XENON] Framebuffer initialized: 1280x800, 32 bpp, 156x40 text console
 [XENON] Keyboard: PS/2 controller detected (polled)
-[XENON] Kernel initialization complete in 22033 us.
-[XENON] Bootloader: 834088 us (init -> kernel entry)
+[XENON] Kernel initialization complete in 17640 us.
+[XENON] Init phases (us): early-log 2105 bootinfo 36 cpu 7207 fb-draw 5990 log-replay 1392 input 906
+[XENON] Bootloader: 342196 us (init -> kernel entry)
 [XENON] XENON OS successfully booted.
 Type 'help' for a list of commands.
 xenon> info
@@ -33,9 +34,9 @@ System information
   Serial         COM1, 115200 8N1
   Keyboard       PS/2 (i8042, polled)
   HHDM offset    0xffff800000000000
-  Kernel base    phys 0x000000001c046000, virt 0xffffffff80000000
-  Boot date      2026-12-02 18:05:39 UTC (RTC)
-  TSC frequency  2498.534 MHz
-  Uptime         0.472 s since kernel entry
-  Loader time    834.088 ms (Limine init -> kernel entry)
+  Kernel base    phys 0x000000001c041000, virt 0xffffffff80000000
+  Boot date      2026-12-02 18:09:30 UTC (RTC)
+  TSC frequency  2500.350 MHz
+  Uptime         0.532 s since kernel entry
+  Loader time    342.196 ms (Limine init -> kernel entry)
 xenon> 
