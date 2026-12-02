@@ -31,4 +31,11 @@ void console_set_cursor_visible(bool visible);
 /* Non-blocking: next input character from serial or keyboard, or -1. */
 int console_poll_char(void);
 
+/*
+ * True if any input source has unconsumed bytes (even ones that will not
+ * produce a character, such as key releases). Used to decide whether it
+ * is safe to halt until the next interrupt.
+ */
+bool console_input_pending(void);
+
 #endif /* XENON_CONSOLE_H */

@@ -17,6 +17,8 @@
 #include <arch/cpu.h>
 #include <arch/io.h>
 #include <xenon/drivers/serial.h>
+#include <xenon/irq.h>
+#include <xenon/ringbuf.h>
 
 #define COM1 0x3F8
 
@@ -31,7 +33,10 @@
 
 #define LCR_8N1          0x03
 #define LCR_DLAB         0x80
-#define FCR_ENABLE_CLEAR 0xC7  /* enable FIFOs, clear RX/TX, 14-byte trigger */
+#define FCR_ENABLE_CLEAR 0x07  /* enable FIFOs, clear RX/TX, 1-byte RX trigger */
+#define IER_RX_AVAILABLE 0x01
+#define COM1_IRQ         4
+#define RX_DRAIN_LIMIT   64     /* bound per interrupt; > the 16-byte FIFO */
 #define MCR_DTR_RTS_OUT2 0x0B
 #define MCR_LOOPBACK     0x1E  /* loopback + RTS + OUT1 + OUT2 */
 #define LSR_DATA_READY   0x01
@@ -45,6 +50,8 @@
 static bool uart_ok;
 static uint8_t tx_burst;    /* bytes writable after observing THRE */
 static uint8_t tx_credit;   /* bytes still writable without polling LSR */
+static bool rx_irq;
+static struct ringbuf rx;
 
 bool serial_init(void)
 {
@@ -115,11 +122,40 @@ void serial_write(const char *s, size_t n)
         serial_putc(s[i]);
 }
 
+/* IRQ 4: move every received byte into the ring. */
+static void serial_interrupt(void)
+{
+    for (int i = 0; i < RX_DRAIN_LIMIT && (inb(COM1 + UART_LSR) & LSR_DATA_READY); i++)
+        ringbuf_push(&rx, inb(COM1 + UART_DATA));
+}
+
+bool serial_enable_rx_interrupt(void)
+{
+    if (!uart_ok || rx_irq)
+        return false;
+    ringbuf_init(&rx);
+    if (!irq_install_isa(COM1_IRQ, serial_interrupt, "COM1"))
+        return false;
+    /* Enabling the interrupt raises the line if data is already waiting,
+     * which produces the edge the I/O APIC needs. */
+    outb(COM1 + UART_IER, IER_RX_AVAILABLE);
+    rx_irq = true;
+    return true;
+}
+
+bool serial_rx_pending(void)
+{
+    return rx_irq && !ringbuf_empty(&rx);
+}
+
+uint32_t serial_rx_dropped(void)
+{
+    return rx_irq ? ringbuf_dropped(&rx) : 0;
+}
+
 int serial_try_getc(void)
 {
-    if (!uart_ok)
+    if (!rx_irq)
         return -1;
-    if (inb(COM1 + UART_LSR) & LSR_DATA_READY)
-        return inb(COM1 + UART_DATA);
-    return -1;
+    return ringbuf_pop(&rx);
 }
