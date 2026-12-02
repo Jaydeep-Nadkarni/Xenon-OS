@@ -13,6 +13,7 @@
 /* These tests deliberately use odd and malformed format strings. */
 #pragma GCC diagnostic ignored "-Wformat"
 #pragma GCC diagnostic ignored "-Wformat-extra-args"
+#pragma GCC diagnostic ignored "-Wformat-overflow"
 
 /* Format with both implementations and compare output and return value. */
 #define SAME(...)                                                              \
