@@ -132,7 +132,7 @@ class Suite:
             # Same shell over the emulated PS/2 keyboard (QMP send-key).
             start = vm.mark()
             vm.send_keys("version\n")
-            vm.wait_for(r"XENON OS 0\.1\.0.*" + PROMPT, timeout=10, since=start)
+            vm.wait_for(r"XENON OS 0\.1\.0[\s\S]*" + PROMPT, timeout=10, since=start)
             self.check("ps/2 keyboard: typed 'version' runs the command", True)
             start = vm.mark()
             vm.send_keys("HeLp\n")
