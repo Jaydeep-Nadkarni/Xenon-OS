@@ -16,8 +16,7 @@ XN_NORETURN XN_COLD void panic_at(const char *file, int line, const char *fmt, .
 
 /*
  * As panic_at, plus `details`: preformatted multi-line text (e.g. a register
- * dump) printed after the message, one indented line per '
-'.
+ * dump) printed after the message, one indented line per text line.
  */
 XN_NORETURN XN_COLD void panic_at_details(const char *file, int line, const char *details,
                                           const char *fmt, ...) XN_PRINTF(4, 5);

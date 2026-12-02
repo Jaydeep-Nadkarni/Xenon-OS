@@ -118,6 +118,22 @@ class QemuVM:
         except subprocess.TimeoutExpired:
             return None
 
+    def cpu_seconds(self):
+        """User + system CPU time consumed so far by the QEMU process (Linux)."""
+        with open(f"/proc/{self.proc.pid}/stat") as f:
+            fields = f.read().rsplit(")", 1)[1].split()
+        # Fields after the command name: utime and stime are the 12th and
+        # 13th (stat fields 14 and 15), in clock ticks.
+        ticks = int(fields[11]) + int(fields[12])
+        return ticks / os.sysconf("SC_CLK_TCK")
+
+    def idle_cpu_fraction(self, seconds):
+        """Average host CPU use (1.0 = one core) over `seconds` of guest idle."""
+        c0, t0 = self.cpu_seconds(), time.monotonic()
+        time.sleep(seconds)
+        c1, t1 = self.cpu_seconds(), time.monotonic()
+        return (c1 - c0) / (t1 - t0)
+
     def __enter__(self):
         return self.start()
 

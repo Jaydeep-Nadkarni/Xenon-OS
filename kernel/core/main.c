@@ -5,11 +5,17 @@
  * Order rationale:
  *  1. Serial first: the earliest and most robust diagnostic channel.
  *  2. Boot info validation: everything else depends on bootloader data.
- *  3. CPU state check: confirm the entry contract before relying on it.
- *  4. Framebuffer + console: the screen replays the early log on attach.
- *  5. Input devices, then the shell.
+ *  3. Descriptor tables: from here on a CPU exception is reported with a
+ *     register dump instead of resetting the machine.
+ *  4. CPU state check: confirm the entry contract before relying on it.
+ *  5. Interrupt controllers and the timer (needs the TSC frequency).
+ *  6. Framebuffer + console: the screen replays the early log on attach.
+ *  7. Input devices route their IRQs; then interrupts are enabled and the
+ *     shell runs.
  *
- * Nothing here allocates memory; all state is static.
+ * Interrupts stay disabled until step 7, so every handler's device state
+ * is set up before its first interrupt can arrive. Nothing here allocates
+ * memory; all state is static.
  */
 #include <arch/cpu.h>
 #include <xenon/bootinfo.h>
@@ -20,6 +26,7 @@
 #include <xenon/drivers/keyboard.h>
 #include <xenon/drivers/serial.h>
 #include <xenon/format.h>
+#include <xenon/irq.h>
 #include <xenon/kernel.h>
 #include <xenon/log.h>
 #include <xenon/panic.h>
@@ -37,14 +44,16 @@ static struct framebuffer primary_fb;
 enum boot_phase {
     PHASE_EARLY_LOG,    /* serial init + first log lines */
     PHASE_BOOTINFO,     /* bootloader response validation */
-    PHASE_CPU,          /* CPU checks, clock, memory summary */
+    PHASE_CPU,          /* descriptor tables, CPU checks, clock, memory summary */
+    PHASE_INTERRUPTS,   /* ACPI, PIC, LAPIC, I/O APIC */
+    PHASE_TIMER,        /* LAPIC timer calibration against the TSC */
     PHASE_FB_DRAW,      /* splash + console clear (pixel fill) */
     PHASE_DISPLAY,      /* early-log replay onto the screen */
-    PHASE_INPUT,        /* keyboard detection */
+    PHASE_INPUT,        /* keyboard + serial IRQ setup */
     PHASE_COUNT
 };
 static const char *const phase_names[PHASE_COUNT] = {
-    "early-log", "bootinfo", "cpu", "fb-draw", "log-replay", "input",
+    "early-log", "bootinfo", "cpu", "interrupts", "timer", "fb-draw", "log-replay", "input",
 };
 static uint64_t phase_end[PHASE_COUNT];
 
@@ -115,12 +124,15 @@ static void init_display(void)
              primary_fb.width, primary_fb.height, fbcon_cols(), fbcon_rows());
 }
 
-static void init_input(void)
+static void init_input(bool serial_ok)
 {
-    if (ps2kbd_init())
-        log_info("Keyboard: PS/2 controller detected (polled)");
+    enum ps2kbd_status st = ps2kbd_init();
+    if (st == PS2KBD_OK)
+        log_info("Keyboard: PS/2 controller detected (IRQ 1)");
     else
-        log_warn("No PS/2 controller detected; keyboard input unavailable");
+        log_warn("PS/2 keyboard unavailable: %s", ps2kbd_status_str(st));
+    if (serial_ok && !serial_enable_rx_interrupt())
+        log_warn("Serial input unavailable: IRQ 4 cannot be routed");
 }
 
 static void report_timing(void)
@@ -176,16 +188,24 @@ void kernel_main(uint64_t entry_ticks)
              firmware_type_name(bi->firmware));
 
     log_info("Initializing kernel...");
+    arch_cpu_tables_init();
     init_cpu();
     init_clock(entry_ticks);
     report_memory();
     phase_done(PHASE_CPU);
+    arch_interrupts_init(bi);
+    phase_done(PHASE_INTERRUPTS);
+    arch_timer_init(clock_frequency_hz());
+    phase_done(PHASE_TIMER);
     init_display();
     phase_done(PHASE_DISPLAY);
     if (!serial_ok)
         log_warn("Serial port COM1 not detected; logging to screen only");
-    init_input();
+    init_input(serial_ok);
     phase_done(PHASE_INPUT);
+
+    arch_irq_enable();
+    log_info("Interrupts enabled");
 
     report_timing();
     log_ok("XENON OS successfully booted.");

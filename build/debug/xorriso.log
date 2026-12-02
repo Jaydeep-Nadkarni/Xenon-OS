@@ -7,9 +7,9 @@ Media summary: 0 sessions, 0 data blocks, 0 data,  114g free
 Added to ISO image: directory '/'='/mnt/d/Programming/Projects/Xenon OS/build/debug/iso_root'
 xorriso : UPDATE :      11 files added in 1 seconds
 xorriso : UPDATE :      11 files added in 1 seconds
-xorriso : UPDATE :  1.49% done
-xorriso : UPDATE :  42.11% done
-ISO image produced: 2356 sectors
-Written to medium : 2356 sectors at LBA 0
+xorriso : UPDATE :  1.48% done
+xorriso : UPDATE :  54.41% done
+ISO image produced: 2371 sectors
+Written to medium : 2371 sectors at LBA 0
 Writing to 'stdio:build/debug/xenon.iso' completed successfully.
 

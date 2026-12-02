@@ -79,6 +79,27 @@ def one_boot(iso, accel):
             "wall_ms": wall_ms, "phases": phases}
 
 
+def idle_and_irq(iso, accel, seconds):
+    """Host CPU use while the shell is idle, plus the kernel's irqbench."""
+    vm = QemuVM(iso, accel=accel)
+    try:
+        vm.start()
+        vm.wait_for(r"xenon> $", timeout=60)
+        time.sleep(0.5)     # let boot-time activity settle
+        idle = vm.idle_cpu_fraction(seconds)
+        result = {"idle_cpu": idle}
+        out = vm.command("irqbench", timeout=30)
+        for key, label in (("int_round_trip", r"INT round trip \(dispatch\)"),
+                           ("eoi", r"LAPIC EOI write")):
+            m = re.search(label + r"\s+(\d+) TSC ticks \((\d+) ns\)", out)
+            if m:
+                result[key + "_ticks"] = int(m.group(1))
+                result[key + "_ns"] = int(m.group(2))
+        return result
+    finally:
+        vm.stop()
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--iso", required=True)
@@ -86,6 +107,9 @@ def main():
     p.add_argument("--accel", default="kvm", choices=["kvm", "tcg"])
     p.add_argument("--boots", type=int, default=20)
     p.add_argument("--out", default="build/bench")
+    p.add_argument("--idle-boots", type=int, default=5,
+                   help="boots used for the idle-CPU and irqbench measurements")
+    p.add_argument("--idle-seconds", type=float, default=3.0)
     args = p.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
@@ -95,6 +119,13 @@ def main():
         runs.append(r)
         print(f"  boot {i + 1:2d}: init {r['init_us']:6d} us  loader {r['loader_us']} us  "
               f"wall {r['wall_ms']:7.1f} ms  phases {r['phases']}")
+
+    idle_runs = []
+    for i in range(args.idle_boots):
+        r = idle_and_irq(args.iso, args.accel, args.idle_seconds)
+        idle_runs.append(r)
+        print(f"  idle {i + 1}: host CPU {r['idle_cpu'] * 100:5.1f} % of a core, "
+              f"INT {r.get('int_round_trip_ns')} ns, EOI {r.get('eoi_ns')} ns")
 
     filesz, memsz = elf_load_sizes(args.kernel)
     qemu_version = subprocess.run(["qemu-system-x86_64", "--version"], capture_output=True,
@@ -113,7 +144,14 @@ def main():
         "phases_us": {name: stats([r["phases"][name] for r in runs if name in r["phases"]])
                       for name in runs[0]["phases"]},
         "runs": runs,
+        "idle_runs": idle_runs,
     }
+    if idle_runs:
+        result["idle_cpu"] = stats([r["idle_cpu"] for r in idle_runs])
+        for key in ("int_round_trip_ns", "eoi_ns"):
+            values = [r[key] for r in idle_runs if key in r]
+            if values:
+                result[key] = stats(values)
     with open(os.path.join(args.out, "bench.json"), "w") as f:
         json.dump(result, f, indent=2)
 
@@ -128,6 +166,16 @@ def main():
     for name, s in result["phases_us"].items():
         print(f"{'  phase ' + name:<22}{s['median']:>12.1f}{s['p90']:>12.1f}"
               f"{s['min']:>12.1f}{s['max']:>12.1f}")
+    if "idle_cpu" in result:
+        s = result["idle_cpu"]
+        print(f"{'idle host CPU (%)':<22}{s['median'] * 100:>12.1f}{s['p90'] * 100:>12.1f}"
+              f"{s['min'] * 100:>12.1f}{s['max'] * 100:>12.1f}")
+    for label, key in (("INT round trip (ns)", "int_round_trip_ns"),
+                       ("LAPIC EOI write (ns)", "eoi_ns")):
+        if key in result:
+            s = result[key]
+            print(f"{label:<22}{s['median']:>12.1f}{s['p90']:>12.1f}"
+                  f"{s['min']:>12.1f}{s['max']:>12.1f}")
 
 
 def _cpu_model():

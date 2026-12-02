@@ -49,7 +49,8 @@ LIMINE_STAMP   := $(LIMINE_DIR)/.xenon-limine-version
 
 KERNEL_SRCS := $(sort $(wildcard kernel/arch/x86_64/*.c kernel/core/*.c \
                                  kernel/drivers/*.c kernel/lib/*.c))
-KERNEL_OBJS := $(KERNEL_SRCS:%.c=$(OBJ_DIR)/%.o)
+KERNEL_ASM  := $(sort $(wildcard kernel/arch/x86_64/*.S))
+KERNEL_OBJS := $(KERNEL_SRCS:%.c=$(OBJ_DIR)/%.o) $(KERNEL_ASM:%.S=$(OBJ_DIR)/%.o)
 KERNEL_DEPS := $(KERNEL_OBJS:.o=.d)
 
 # ---- flags -------------------------------------------------------------------
@@ -124,6 +125,12 @@ $(LIMINE_STAMP): scripts/fetch-limine.sh
 $(OBJ_DIR)/%.o: %.c Makefile | check-toolchain
 	@mkdir -p $(dir $@)
 	@echo "  CC      $<"
+	@$(CC) $(KERNEL_CFLAGS) -c $< -o $@
+
+# Assembly goes through the C preprocessor (.S) with the same flags.
+$(OBJ_DIR)/%.o: %.S Makefile | check-toolchain
+	@mkdir -p $(dir $@)
+	@echo "  AS      $<"
 	@$(CC) $(KERNEL_CFLAGS) -c $< -o $@
 
 $(KERNEL): $(KERNEL_OBJS) linker.ld
