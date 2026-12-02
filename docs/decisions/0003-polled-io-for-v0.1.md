@@ -1,6 +1,6 @@
 # 0003 — Polled input and output in V0.1
 
-**Status:** accepted for V0.1; to be superseded in V0.2
+**Status:** superseded by [0004](0004-interrupt-architecture.md) in V0.2 (input is now interrupt-driven and the idle loop uses HLT)
 
 ## Context
 V0.1 includes an interactive shell, but interrupts (IDT, APIC) are a V0.2
