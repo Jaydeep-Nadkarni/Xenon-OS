@@ -77,6 +77,32 @@ void arch_cpu_identify(struct cpu_info *info)
     }
 }
 
+#define MSR_EFER   0xC0000080u
+#define EFER_LMA   (1ull << 10)
+#define EFER_NXE   (1ull << 11)
+#define CR0_WP     (1ull << 16)
+#define CR0_PG     (1ull << 31)
+#define CR4_PAE    (1ull << 5)
+#define CR4_LA57   (1ull << 12)
+
+bool arch_check_boot_state(const struct cpu_info *cpu, struct arch_boot_state *s)
+{
+    uint64_t cr0 = arch_read_cr0();
+    uint64_t cr4 = arch_read_cr4();
+    uint64_t efer = arch_rdmsr(MSR_EFER);
+
+    s->long_mode = efer & EFER_LMA;
+    s->paging = cr0 & CR0_PG;
+    s->write_protect = cr0 & CR0_WP;
+    s->pae = cr4 & CR4_PAE;
+    s->nx_enabled = efer & EFER_NXE;
+    s->paging_levels = (cr4 & CR4_LA57) ? 5 : 4;
+
+    /* Limine enables NX whenever the CPU supports it. */
+    bool nx_ok = !cpu->has_nx || s->nx_enabled;
+    return s->long_mode && s->paging && s->write_protect && s->pae && nx_ok;
+}
+
 void arch_halt_forever(void)
 {
     for (;;)
