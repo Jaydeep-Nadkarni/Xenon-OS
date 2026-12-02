@@ -47,6 +47,9 @@ struct boot_info {
     uint64_t kernel_phys_base;
     uint64_t kernel_virt_base;
 
+    bool has_rsdp;
+    uint64_t rsdp_phys;             /* physical address of the ACPI RSDP */
+
     bool has_tsc_frequency;
     uint64_t tsc_frequency_hz;
 

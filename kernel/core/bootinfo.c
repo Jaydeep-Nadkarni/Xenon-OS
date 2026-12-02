@@ -82,6 +82,11 @@ static volatile struct limine_tsc_frequency_request tsc_frequency_request = {
     .id = LIMINE_TSC_FREQUENCY_REQUEST_ID, .revision = 0,
 };
 
+XN_USED XN_SECTION(".limine_requests")
+static volatile struct limine_rsdp_request rsdp_request = {
+    .id = LIMINE_RSDP_REQUEST_ID, .revision = 0,
+};
+
 XN_USED XN_SECTION(".limine_requests_end")
 static volatile uint64_t requests_end[] = LIMINE_REQUESTS_END_MARKER;
 
@@ -296,6 +301,25 @@ static void read_optional(void)
     if (ptr_ok(date, sizeof(*date))) {
         info.has_boot_time = true;
         info.boot_unix_time = date->timestamp;
+    }
+
+    /*
+     * Base revisions >= 3 report the RSDP as a physical address (the HHDM
+     * no longer covers the firmware areas that hold it). An HHDM address is
+     * converted rather than rejected, so either encoding is handled. The
+     * ACPI code validates the table itself.
+     */
+    struct limine_rsdp_response *rsdp = rsdp_request.response;
+    if (ptr_ok(rsdp, sizeof(*rsdp))) {
+        uint64_t a = (uint64_t)(uintptr_t)rsdp->address;
+        if (a >= info.hhdm_offset)
+            a -= info.hhdm_offset;
+        if (a != 0 && a < (1ull << 52)) {
+            info.has_rsdp = true;
+            info.rsdp_phys = a;
+        } else {
+            log_warn("ignoring invalid RSDP address %p", rsdp->address);
+        }
     }
 
     struct limine_tsc_frequency_response *tsc = tsc_frequency_request.response;
