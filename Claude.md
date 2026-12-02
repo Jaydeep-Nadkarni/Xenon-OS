@@ -1,0 +1,350 @@
+# XENON OS — Project Engineering Guidelines
+
+> Engineered for Speed.
+
+## 1. Project Overview
+
+XENON OS is an independent operating system developed from scratch.
+
+The long-term goal is a lightweight, high-performance desktop operating system with its own kernel, memory management, process management, drivers, filesystem, userspace and desktop environment.
+
+This is not a Linux distribution or a modified existing OS.
+
+Every subsystem must be implemented as part of XENON OS unless an explicitly approved external component is required.
+
+## 2. Core Technical Decisions
+
+| Component | Decision |
+|---|---|
+| Architecture | x86_64 |
+| Kernel | Hybrid |
+| Language | C11, freestanding |
+| Low-level code | x86_64 Assembly |
+| Bootloader | Limine |
+| Compiler | x86_64-elf GCC |
+| Build | GNU Make |
+| Emulator | QEMU |
+| Debugger | GDB |
+| Development | WSL2 Ubuntu |
+
+Use established standards and maintain a reproducible toolchain.
+
+## 3. Engineering Priorities
+
+Priority order:
+
+1. Correctness and stability.
+2. Performance and low overhead.
+3. Memory efficiency.
+4. Modularity and maintainability.
+5. Security and isolation.
+6. Developer experience.
+
+Never sacrifice correctness for an unverified performance improvement.
+
+Avoid unnecessary abstractions, dependencies, allocations, memory copies and blocking operations.
+
+Do not optimize based on assumptions. Benchmark first.
+
+## 4. Coding Standards
+
+### C
+- Use freestanding C11.
+- Prefer fixed-width integer types from stdint.h.
+- Use explicit types and clear ownership rules.
+- Avoid undefined behavior.
+- Handle errors explicitly.
+- Keep functions focused.
+- Avoid unnecessary dynamic allocation.
+- Document hardware-specific assumptions.
+
+### Assembly
+- Use assembly only when required for CPU initialization, interrupts, context switching or other architecture-specific operations.
+- Keep assembly routines minimal.
+- Document calling conventions and register assumptions.
+
+### General
+- Use descriptive names.
+- Keep headers and implementations organized.
+- Avoid global mutable state where practical.
+- Do not leave unfinished TODOs disguised as working features.
+- Never introduce silent fallback behavior for critical failures.
+
+## 5. Architecture Rules
+
+Maintain separation between:
+
+- Architecture-specific code.
+- Generic kernel logic.
+- Memory management.
+- Scheduling.
+- Drivers.
+- Filesystems.
+- IPC and system calls.
+- Userspace.
+- Desktop components.
+
+Architecture-specific code belongs under `kernel/arch/x86_64/`.
+
+Keep interfaces clean so that future architecture changes do not unnecessarily affect generic kernel code.
+
+The kernel is intended to follow a hybrid architecture. Begin with a small privileged kernel core and modular subsystems. Move suitable services into userspace as isolation and architecture mature.
+
+Do not assume a hybrid architecture automatically guarantees better performance.
+
+## 6. Performance Engineering
+
+Performance must be considered throughout development.
+
+Follow these principles:
+
+- Minimize boot overhead.
+- Minimize memory fragmentation.
+- Prefer efficient allocation strategies.
+- Keep interrupt handlers short.
+- Avoid blocking operations inside interrupt context.
+- Minimize lock contention.
+- Design for cache locality.
+- Minimize unnecessary memory copies.
+- Avoid unnecessary context switches.
+- Keep critical paths simple.
+- Measure latency and throughput.
+- Separate debug and release builds.
+
+Use a sensible release configuration, initially evaluating `-O2`. Evaluate LTO and other optimizations using benchmarks.
+
+Never use compiler flags without understanding their impact on kernel correctness.
+
+### Benchmarking
+
+Record relevant metrics as subsystems are introduced:
+
+- Boot and initialization time.
+- Kernel image size.
+- Memory consumption.
+- Allocation latency and throughput.
+- Context-switch latency.
+- Interrupt latency.
+- System-call overhead.
+- IPC throughput.
+- Filesystem and storage performance.
+- Graphics performance.
+
+For each benchmark, document:
+- Hardware or VM configuration.
+- Compiler and version.
+- Build configuration.
+- Test methodology.
+- Number of iterations.
+- Median and percentiles where meaningful.
+- Previous baseline.
+
+QEMU performance is not equivalent to physical hardware performance.
+
+Never fabricate results.
+
+## 7. Development and Testing Rules
+
+Before modifying code:
+1. Inspect the existing implementation.
+2. Understand dependencies.
+3. Identify affected subsystems.
+4. Preserve working functionality.
+
+After modifying code:
+1. Compile.
+2. Resolve important warnings.
+3. Run relevant unit tests.
+4. Run QEMU integration tests where applicable.
+5. Check serial logs.
+6. Verify the intended behavior.
+7. Update documentation.
+
+Use host-native tests for portable components where practical.
+
+Use GDB, QEMU logging and serial output for debugging.
+
+A milestone is not complete merely because the code compiles. It must be verified.
+
+## 8. Repository Organization
+
+Use this structure as the project grows:
+
+```text
+XENON-OS/
+├── boot/
+│   └── limine/
+├── kernel/
+│   ├── arch/
+│   │   └── x86_64/
+│   ├── core/
+│   ├── mm/
+│   ├── sched/
+│   ├── interrupts/
+│   ├── drivers/
+│   ├── ipc/
+│   ├── syscall/
+│   ├── fs/
+│   ├── include/
+│   └── lib/
+├── userspace/
+│   ├── init/
+│   ├── shell/
+│   ├── libc/
+│   └── apps/
+├── desktop/
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── benchmarks/
+├── scripts/
+├── docs/
+├── Makefile
+├── linker.ld
+├── CLAUDE.md
+└── README.md
+```
+
+Only create directories when the corresponding implementation is needed.
+
+## 9. Build System
+
+Maintain predictable build targets where applicable:
+
+```bash
+make
+make clean
+make run
+make debug
+make test
+```
+
+Keep debug and release configurations separate.
+
+Build scripts must report errors clearly and return nonzero exit codes on failure.
+
+Avoid relying on the developer's current working directory or undocumented environment variables.
+
+## 10. Security and Reliability
+
+- Validate external and bootloader-provided data.
+- Validate pointer ranges and memory sizes.
+- Check integer overflow in memory calculations.
+- Avoid unsafe assumptions about hardware.
+- Keep privilege boundaries explicit.
+- Do not expose kernel memory to userspace.
+- Design future system calls with validation and isolation in mind.
+- Treat driver input and filesystem data as untrusted.
+
+## 11. Development Roadmap
+
+Implement incrementally.
+
+### V0.1 — Bootable Foundation
+- Limine integration.
+- Kernel entry.
+- Serial logging.
+- Framebuffer initialization.
+- Kernel initialization.
+- Panic handling.
+- Basic startup interface.
+- Reproducible build and QEMU execution.
+
+### V0.2 — CPU and Interrupts
+- GDT.
+- IDT.
+- CPU exceptions.
+- Interrupt controllers.
+- Timer support.
+
+### V0.3 — Memory Management
+- Physical memory manager.
+- Virtual memory manager.
+- Page allocation.
+- Kernel heap.
+- Slab allocator.
+
+### V0.4 — Scheduling
+- Threads.
+- Context switching.
+- Preemptive scheduling.
+- Synchronization primitives.
+- SMP support.
+
+### V0.5 — Drivers and Storage
+- PCI discovery.
+- Keyboard and mouse.
+- Block devices.
+- RAM filesystem.
+- VFS.
+- FAT32 support.
+
+### V0.6 — Userspace
+- Ring 3 execution.
+- ELF loading.
+- Processes.
+- System calls.
+- IPC.
+- Init process.
+- Userspace shell.
+
+### V0.7 — Desktop Foundation
+- Graphics abstraction.
+- Window management.
+- Compositor.
+- Input handling.
+- Fonts and basic applications.
+
+### V0.8 — Optimization
+- Performance profiling.
+- Regression benchmarks.
+- Memory optimization.
+- Scheduling optimization.
+- I/O optimization.
+- Reliability improvements.
+
+Do not skip milestones or implement future phases prematurely.
+
+## 12. Documentation
+
+Maintain:
+
+- `README.md`: project overview, setup, build and execution.
+- `CLAUDE.md`: persistent engineering instructions.
+- `docs/architecture.md`: architecture and subsystem boundaries.
+- `docs/roadmap.md`: milestone progress.
+- `docs/benchmarks.md`: benchmark methodology and results.
+- `docs/decisions/`: significant architecture decisions.
+
+Update documentation whenever implementation changes make it inaccurate.
+
+## 13. Claude Code Working Rules
+
+You are expected to act as an autonomous senior systems engineer.
+
+- Inspect before implementing.
+- Plan complex changes briefly.
+- Implement actual working code.
+- Build and test after changes.
+- Fix problems rather than hiding them.
+- Explain important architectural decisions.
+- Avoid unnecessary questions.
+- Never claim untested functionality works.
+- Never silently skip a failed build or test.
+- Do not replace the kernel with an existing operating system.
+- Do not generate massive amounts of speculative code.
+- Keep changes focused on the current milestone.
+
+At the end of each milestone, report:
+
+1. What was implemented.
+2. Files changed.
+3. Build and test results.
+4. QEMU verification.
+5. Known limitations.
+6. Performance measurements, if applicable.
+7. Next recommended milestone.
+
+---
+
+**XENON OS — Engineered for Speed.**

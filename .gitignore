@@ -1,1 +1,9 @@
-Claude.md
+# Build output
+/build/
+
+# Downloaded Limine binary release (fetched by scripts/fetch-limine.sh)
+/boot/limine/
+
+# Python bytecode from the test/bench scripts
+__pycache__/
+*.pyc
