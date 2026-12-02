@@ -1,0 +1,41 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI QEMU DVD-ROM QM00005 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0)
+BdsDxe: starting Boot0001 "UEFI QEMU DVD-ROM QM00005 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0)
+[01;01H[01;01HXENON OS
+Engineered for Speed.
+
+[XENON] Booting kernel...
+[XENON] Architecture: x86_64
+[XENON] Version: 0.1.0 (debug build)
+[XENON] Bootloader: Limine 12.11.3, Limine base revision 6, firmware UEFI (64-bit)
+[XENON] Initializing kernel...
+[XENON] CPU: 12th Gen Intel(R) Core(TM) i3-1215U
+[XENON] CPU state verified: long mode, 4-level paging, WP, NX
+[XENON] warning: TSC is not invariant; timings may drift with frequency scaling
+[XENON] TSC frequency: 2498534 kHz (from bootloader)
+[XENON] Memory map: 34 entries, 467.6 MiB usable
+[XENON] Framebuffer initialized: 1280x800, 32 bpp, 156x40 text console
+[XENON] Keyboard: PS/2 controller detected (polled)
+[XENON] Kernel initialization complete in 22033 us.
+[XENON] Bootloader: 834088 us (init -> kernel entry)
+[XENON] XENON OS successfully booted.
+Type 'help' for a list of commands.
+xenon> info
+System information
+  OS             XENON OS 0.1.0 (debug)
+  Architecture   x86_64
+  CPU            12th Gen Intel(R) Core(TM) i3-1215U
+  CPU vendor     GenuineIntel, family 0x6 model 0x9a stepping 4
+  CPU features   TSC yes (invariant no), NX yes, hypervisor yes
+  Paging         4-level, WP on, NX on
+  Firmware       UEFI (64-bit)
+  Bootloader     Limine 12.11.3, base revision 6
+  Framebuffer    1280x800, 32 bpp, pitch 5120 (console 156x40 cells)
+  Serial         COM1, 115200 8N1
+  Keyboard       PS/2 (i8042, polled)
+  HHDM offset    0xffff800000000000
+  Kernel base    phys 0x000000001c046000, virt 0xffffffff80000000
+  Boot date      2026-12-02 18:05:39 UTC (RTC)
+  TSC frequency  2498.534 MHz
+  Uptime         0.472 s since kernel entry
+  Loader time    834.088 ms (Limine init -> kernel entry)
+xenon> 

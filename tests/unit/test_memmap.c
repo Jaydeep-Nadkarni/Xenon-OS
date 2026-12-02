@@ -44,10 +44,17 @@ TEST(test_errors)
     CHECK(memmap_analyze(wrap, 2, &s, &bad) == MEMMAP_ERR_OVERFLOW);
     CHECK(bad == 1);
 
+    /* An exclusive end of exactly 2^64 is not representable: rejected. */
     const struct memmap_region edge[] = {
-        { 0xfffffffffffff000ull, 0x1000, MEM_RESERVED },   /* ends exactly at 2^64 */
+        { 0xfffffffffffff000ull, 0x1000, MEM_RESERVED },
     };
-    CHECK(memmap_analyze(edge, 1, &s, &bad) == MEMMAP_OK);
+    CHECK(memmap_analyze(edge, 1, &s, &bad) == MEMMAP_ERR_OVERFLOW);
+    /* Ending at UINT64_MAX is the largest representable region. */
+    const struct memmap_region top[] = {
+        { 0xfffffffffffff000ull, 0xfff, MEM_RESERVED },
+    };
+    CHECK(memmap_analyze(top, 1, &s, &bad) == MEMMAP_OK);
+    CHECK_U64(s.highest_end, UINT64_MAX);
 }
 
 TEST(test_anomalies)
