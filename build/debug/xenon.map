@@ -171,8 +171,6 @@ Discarded input sections
  .eh_frame      0x0000000000000000       0x58 build/debug/obj/kernel/lib/units.o
  .data          0x0000000000000000        0x0 build/debug/obj/kernel/arch/x86_64/isr.o
  .bss           0x0000000000000000        0x0 build/debug/obj/kernel/arch/x86_64/isr.o
- .note.GNU-stack
-                0x0000000000000000        0x0 build/debug/obj/kernel/arch/x86_64/isr.o
 
 Memory Configuration
 
