@@ -8,8 +8,8 @@ Added to ISO image: directory '/'='/mnt/d/Programming/Projects/Xenon OS/build/re
 xorriso : UPDATE :      11 files added in 1 seconds
 xorriso : UPDATE :      11 files added in 1 seconds
 xorriso : UPDATE :  1.48% done
-xorriso : UPDATE :  58.85% done
-ISO image produced: 2357 sectors
-Written to medium : 2357 sectors at LBA 0
+xorriso : UPDATE :  12.11% done
+ISO image produced: 2370 sectors
+Written to medium : 2370 sectors at LBA 0
 Writing to 'stdio:build/release/xenon.iso' completed successfully.
 
