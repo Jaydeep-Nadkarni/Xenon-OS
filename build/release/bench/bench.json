@@ -7,204 +7,204 @@
     "accel": "kvm"
   },
   "vm": "q35, 2 vCPU, 512 MiB, BIOS (SeaBIOS), Limine 12.11.3",
-  "kernel_elf_bytes": 47392,
-  "kernel_load_filesz": 29655,
-  "kernel_load_memsz": 94824,
+  "kernel_elf_bytes": 47496,
+  "kernel_load_filesz": 29783,
+  "kernel_load_memsz": 94954,
   "iso_bytes": 4827136,
   "init_us": {
     "n": 10,
-    "median": 24897.0,
-    "p90": 31161,
-    "min": 21560,
-    "max": 31161
+    "median": 18510.0,
+    "p90": 26695,
+    "min": 15752,
+    "max": 26695
   },
   "loader_us": {
     "n": 10,
-    "median": 253358.5,
-    "p90": 408492,
-    "min": 139090,
-    "max": 408492
+    "median": 172569.5,
+    "p90": 835784,
+    "min": 154445,
+    "max": 835784
   },
   "wall_ms": {
     "n": 10,
-    "median": 634.2558120000064,
-    "p90": 832.2201329999928,
-    "min": 463.8532079999891,
-    "max": 832.2201329999928
+    "median": 521.3830255000005,
+    "p90": 1881.4006679999693,
+    "min": 464.4149069999912,
+    "max": 1881.4006679999693
   },
   "phases_us": {
     "early-log": {
       "n": 10,
-      "median": 4045.0,
-      "p90": 9693,
-      "min": 3110,
-      "max": 9693
+      "median": 2786.5,
+      "p90": 7291,
+      "min": 2019,
+      "max": 7291
     },
     "bootinfo": {
       "n": 10,
-      "median": 25.0,
-      "p90": 126,
-      "min": 15,
-      "max": 126
+      "median": 25.5,
+      "p90": 38,
+      "min": 17,
+      "max": 38
     },
     "cpu": {
       "n": 10,
-      "median": 11033.5,
-      "p90": 12828,
-      "min": 8619,
-      "max": 12828
+      "median": 7200.0,
+      "p90": 11542,
+      "min": 5413,
+      "max": 11542
     },
     "fb-draw": {
       "n": 10,
-      "median": 5931.5,
-      "p90": 6932,
-      "min": 5492,
-      "max": 6932
+      "median": 5720.0,
+      "p90": 7847,
+      "min": 5119,
+      "max": 7847
     },
     "log-replay": {
       "n": 10,
-      "median": 2031.0,
-      "p90": 2982,
-      "min": 1634,
-      "max": 2982
+      "median": 1371.0,
+      "p90": 1652,
+      "min": 1158,
+      "max": 1652
     },
     "input": {
       "n": 10,
-      "median": 1451.0,
-      "p90": 2325,
-      "min": 1091,
-      "max": 2325
+      "median": 925.5,
+      "p90": 2908,
+      "min": 702,
+      "max": 2908
     }
   },
   "runs": [
     {
-      "init_us": 26998,
-      "loader_us": 159797,
-      "wall_ms": 590.2693900000031,
+      "init_us": 17184,
+      "loader_us": 173496,
+      "wall_ms": 627.9602110000155,
       "phases": {
-        "early-log": 3671,
-        "bootinfo": 21,
-        "cpu": 11549,
-        "fb-draw": 6932,
-        "log-replay": 2497,
-        "input": 2325
+        "early-log": 2833,
+        "bootinfo": 22,
+        "cpu": 6824,
+        "fb-draw": 5270,
+        "log-replay": 1324,
+        "input": 909
       }
     },
     {
-      "init_us": 24842,
-      "loader_us": 139090,
-      "wall_ms": 463.8532079999891,
+      "init_us": 16641,
+      "loader_us": 157744,
+      "wall_ms": 479.9741479999966,
       "phases": {
-        "early-log": 3904,
-        "bootinfo": 15,
-        "cpu": 11088,
-        "fb-draw": 6026,
-        "log-replay": 2268,
-        "input": 1538
+        "early-log": 2019,
+        "bootinfo": 18,
+        "cpu": 7128,
+        "fb-draw": 5119,
+        "log-replay": 1341,
+        "input": 1014
       }
     },
     {
-      "init_us": 25220,
-      "loader_us": 227574,
-      "wall_ms": 653.7954349999779,
+      "init_us": 18608,
+      "loader_us": 377209,
+      "wall_ms": 721.845342999984,
       "phases": {
-        "early-log": 3920,
+        "early-log": 3321,
+        "bootinfo": 36,
+        "cpu": 5895,
+        "fb-draw": 6517,
+        "log-replay": 1573,
+        "input": 1264
+      }
+    },
+    {
+      "init_us": 24220,
+      "loader_us": 835784,
+      "wall_ms": 1881.4006679999693,
+      "phases": {
+        "early-log": 3351,
+        "bootinfo": 33,
+        "cpu": 10380,
+        "fb-draw": 7847,
+        "log-replay": 1643,
+        "input": 962
+      }
+    },
+    {
+      "init_us": 15752,
+      "loader_us": 199269,
+      "wall_ms": 518.9673360000029,
+      "phases": {
+        "early-log": 2426,
+        "bootinfo": 25,
+        "cpu": 5413,
+        "fb-draw": 5609,
+        "log-replay": 1375,
+        "input": 900
+      }
+    },
+    {
+      "init_us": 19534,
+      "loader_us": 369770,
+      "wall_ms": 732.4369259999912,
+      "phases": {
+        "early-log": 3428,
+        "bootinfo": 37,
+        "cpu": 6172,
+        "fb-draw": 7541,
+        "log-replay": 1652,
+        "input": 702
+      }
+    },
+    {
+      "init_us": 26695,
+      "loader_us": 171643,
+      "wall_ms": 472.150092999982,
+      "phases": {
+        "early-log": 7291,
+        "bootinfo": 38,
+        "cpu": 9192,
+        "fb-draw": 5831,
+        "log-replay": 1432,
+        "input": 2908
+      }
+    },
+    {
+      "init_us": 21474,
+      "loader_us": 154870,
+      "wall_ms": 476.1678399999596,
+      "phases": {
+        "early-log": 2549,
+        "bootinfo": 25,
+        "cpu": 11542,
+        "fb-draw": 5319,
+        "log-replay": 1158,
+        "input": 878
+      }
+    },
+    {
+      "init_us": 18161,
+      "loader_us": 154445,
+      "wall_ms": 464.4149069999912,
+      "phases": {
+        "early-log": 2344,
+        "bootinfo": 17,
+        "cpu": 7272,
+        "fb-draw": 6357,
+        "log-replay": 1248,
+        "input": 919
+      }
+    },
+    {
+      "init_us": 18412,
+      "loader_us": 170614,
+      "wall_ms": 523.7987149999981,
+      "phases": {
+        "early-log": 2740,
         "bootinfo": 26,
-        "cpu": 11489,
-        "fb-draw": 5957,
-        "log-replay": 2072,
-        "input": 1752
-      }
-    },
-    {
-      "init_us": 23541,
-      "loader_us": 408492,
-      "wall_ms": 740.2646550000043,
-      "phases": {
-        "early-log": 6145,
-        "bootinfo": 25,
-        "cpu": 8878,
-        "fb-draw": 5492,
-        "log-replay": 1634,
-        "input": 1364
-      }
-    },
-    {
-      "init_us": 28110,
-      "loader_us": 227755,
-      "wall_ms": 635.1166640000088,
-      "phases": {
-        "early-log": 5696,
-        "bootinfo": 31,
-        "cpu": 12616,
-        "fb-draw": 5906,
-        "log-replay": 1711,
-        "input": 2147
-      }
-    },
-    {
-      "init_us": 23250,
-      "loader_us": 285082,
-      "wall_ms": 832.2201329999928,
-      "phases": {
-        "early-log": 3110,
-        "bootinfo": 20,
-        "cpu": 10979,
-        "fb-draw": 6139,
-        "log-replay": 1752,
-        "input": 1248
-      }
-    },
-    {
-      "init_us": 24952,
-      "loader_us": 268301,
-      "wall_ms": 553.9014960000088,
-      "phases": {
-        "early-log": 4683,
-        "bootinfo": 24,
-        "cpu": 9817,
-        "fb-draw": 6243,
-        "log-replay": 2982,
-        "input": 1200
-      }
-    },
-    {
-      "init_us": 21560,
-      "loader_us": 238416,
-      "wall_ms": 633.394960000004,
-      "phases": {
-        "early-log": 4170,
-        "bootinfo": 27,
-        "cpu": 8619,
-        "fb-draw": 5660,
-        "log-replay": 1990,
-        "input": 1091
-      }
-    },
-    {
-      "init_us": 23677,
-      "loader_us": 303251,
-      "wall_ms": 718.0601700000011,
-      "phases": {
-        "early-log": 3301,
-        "bootinfo": 25,
-        "cpu": 10144,
-        "fb-draw": 5648,
-        "log-replay": 2316,
-        "input": 2240
-      }
-    },
-    {
-      "init_us": 31161,
-      "loader_us": 279446,
-      "wall_ms": 610.221590000009,
-      "phases": {
-        "early-log": 9693,
-        "bootinfo": 126,
-        "cpu": 12828,
-        "fb-draw": 5703,
-        "log-replay": 1702,
-        "input": 1107
+        "cpu": 8166,
+        "fb-draw": 5178,
+        "log-replay": 1367,
+        "input": 932
       }
     }
   ]
