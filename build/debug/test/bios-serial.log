@@ -3,19 +3,30 @@ Engineered for Speed.
 
 [XENON] Booting kernel...
 [XENON] Architecture: x86_64
-[XENON] Version: 0.1.0 (debug build)
+[XENON] Version: 0.2.0 (debug build)
 [XENON] Bootloader: Limine 12.11.3, Limine base revision 6, firmware BIOS
 [XENON] Initializing kernel...
+[XENON] GDT and TSS loaded (IST stacks for #DF, NMI, #MC)
+[XENON] IDT loaded: 256 vectors, exceptions report a register dump
 [XENON] CPU: 12th Gen Intel(R) Core(TM) i3-1215U
 [XENON] CPU state verified: long mode, 4-level paging, WP, NX
 [XENON] warning: TSC is not invariant; timings may drift with frequency scaling
-[XENON] TSC frequency: 2497928 kHz (from bootloader)
-[XENON] Memory map: 18 entries, 510.4 MiB usable
+[XENON] TSC frequency: 2500860 kHz (from bootloader)
+[XENON] Memory map: 18 entries, 510.2 MiB usable
+[XENON] ACPI: revision 0, RSDT with 5 tables, OEM 'BOCHS '
+[XENON] MADT: 2 CPUs (2 enabled), 1 I/O APIC, 5 ISA overrides, 1 NMI
+[XENON] Legacy 8259 PIC remapped to 0x20 and masked
+[XENON] Local APIC: id 0, version 0x14, 6 LVT entries, xAPIC at 0x00000000fee00000
+[XENON] I/O APIC: id 0, version 0x11, GSI 0-23, at 0x00000000fec00000
+[XENON] Timer: LAPIC periodic at 100 Hz (input 62509 kHz after /16, spread 132 ppm)
 [XENON] Framebuffer initialized: 1280x800, 32 bpp, 156x40 text console
-[XENON] Keyboard: PS/2 controller detected (polled)
-[XENON] Kernel initialization complete in 15905 us.
-[XENON] Init phases (us): early-log 2387 bootinfo 22 cpu 5472 fb-draw 5456 log-replay 1577 input 988
-[XENON] Bootloader: 156870 us (init -> kernel entry)
+[XENON] IRQ 1 (keyboard) -> GSI 1, edge active-high, vector 0x31
+[XENON] Keyboard: PS/2 controller detected (IRQ 1)
+[XENON] IRQ 4 (COM1) -> GSI 4, edge active-high, vector 0x34
+[XENON] Interrupts enabled
+[XENON] Kernel initialization complete in 36536 us.
+[XENON] Init phases (us): early-log 2257 bootinfo 18 cpu 8695 interrupts 5778 timer 7390 fb-draw 6077 log-replay 2460 input 3373
+[XENON] Bootloader: 135717 us (init -> kernel entry)
 [XENON] XENON OS successfully booted.
 Type 'help' for a list of commands.
 xenon> help
@@ -25,17 +36,20 @@ Commands
   info             Show CPU, firmware, display and boot info
   version          Show kernel version and build
   meminfo          Show the physical memory map
+  irqinfo          Show interrupt controllers, timer and counts
+  irqbench         Measure interrupt entry/exit and EOI cost
   reboot           Reset the machine
   panic [message]  Trigger a kernel panic (diagnostics)
+  fault <kind>     Raise a CPU exception: bp de ud gp pf df
   Keys: Backspace, Ctrl+U (kill line), Ctrl+C (cancel), Ctrl+L (clear)
 xenon> version
-XENON OS 0.1.0  (V0.1 Bootable Foundation)
+XENON OS 0.2.0  (V0.2 CPU and Interrupts)
   Build          debug, x86_64
   Compiler       GCC 15.3.0
   Boot protocol  Limine, base revision 6
 xenon> info
 System information
-  OS             XENON OS 0.1.0 (debug)
+  OS             XENON OS 0.2.0 (debug)
   Architecture   x86_64
   CPU            12th Gen Intel(R) Core(TM) i3-1215U
   CPU vendor     GenuineIntel, family 0x6 model 0x9a stepping 4
@@ -45,13 +59,13 @@ System information
   Bootloader     Limine 12.11.3, base revision 6
   Framebuffer    1280x800, 32 bpp, pitch 5120 (console 156x40 cells)
   Serial         COM1, 115200 8N1
-  Keyboard       PS/2 (i8042, polled)
+  Keyboard       PS/2 (i8042, IRQ 1)
   HHDM offset    0xffff800000000000
-  Kernel base    phys 0x000000001ff72000, virt 0xffffffff80000000
-  Boot date      2026-12-02 18:09:22 UTC (RTC)
-  TSC frequency  2497.928 MHz
-  Uptime         0.713 s since kernel entry
-  Loader time    156.870 ms (Limine init -> kernel entry)
+  Kernel base    phys 0x000000001ff54000, virt 0xffffffff80000000
+  Boot date      2026-12-02 18:43:52 UTC (RTC)
+  TSC frequency  2500.860 MHz
+  Uptime         0.568 s since kernel entry
+  Loader time    135.717 ms (Limine init -> kernel entry)
 xenon> meminfo
 Physical memory map
   Base                Length              Size        Type
@@ -61,10 +75,10 @@ Physical memory map
   0x00000000000f0000  0x0000000000005000  20.0 KiB    Reserved
   0x00000000000f5000  0x0000000000001000  4.0 KiB     Reserved (mapped)
   0x00000000000f6000  0x000000000000a000  40.0 KiB    Reserved
-  0x0000000000100000  0x000000001fe39000  510.2 MiB   Usable
-  0x000000001ff39000  0x0000000000039000  228.0 KiB   Bootloader reclaimable
-  0x000000001ff72000  0x0000000000018000  96.0 KiB    Kernel and modules
-  0x000000001ff8a000  0x0000000000055000  340.0 KiB   Bootloader reclaimable
+  0x0000000000100000  0x000000001fe1a000  510.1 MiB   Usable
+  0x000000001ff1a000  0x000000000003a000  232.0 KiB   Bootloader reclaimable
+  0x000000001ff54000  0x000000000002e000  184.0 KiB   Kernel and modules
+  0x000000001ff82000  0x000000000005d000  372.0 KiB   Bootloader reclaimable
   0x000000001ffdf000  0x0000000000001000  4.0 KiB     Reserved
   0x000000001ffe0000  0x0000000000003000  12.0 KiB    Reserved (mapped)
   0x000000001ffe3000  0x000000000001d000  116.0 KiB   Reserved
@@ -74,14 +88,14 @@ Physical memory map
   0x00000000feffc000  0x0000000000004000  16.0 KiB    Reserved
   0x00000000fffc0000  0x0000000000040000  256.0 KiB   Reserved
 Totals by type
-  Usable                  510.4 MiB
+  Usable                  510.2 MiB
   Reserved                256.5 MiB
-  Bootloader reclaimable  1.0 MiB
-  Kernel and modules      96.0 KiB
+  Bootloader reclaimable  1.1 MiB
+  Kernel and modules      184.0 KiB
   Framebuffer             3.9 MiB
   Reserved (mapped)       16.0 KiB
 Kernel image (loaded)
-  Total          95.6 KiB  (text 19.4 KiB, rodata 6.9 KiB, data 0 B, bss 63.6 KiB)
+  Total          181.8 KiB  (text 36.7 KiB, rodata 12.2 KiB, data 0 B, bss 121.8 KiB)
   No physical memory manager yet (V0.3): usable RAM is not allocated.
 xenon> frobnicate now
 unknown command: frobnicate (type 'help' for a list)
@@ -93,8 +107,11 @@ Commands
   info             Show CPU, firmware, display and boot info
   version          Show kernel version and build
   meminfo          Show the physical memory map
+  irqinfo          Show interrupt controllers, timer and counts
+  irqbench         Measure interrupt entry/exit and EOI cost
   reboot           Reset the machine
   panic [message]  Trigger a kernel panic (diagnostics)
+  fault <kind>     Raise a CPU exception: bp de ud gp pf df
   Keys: Backspace, Ctrl+U (kill line), Ctrl+C (cancel), Ctrl+L (clear)
 xenon> he  help
 Commands
@@ -103,8 +120,11 @@ Commands
   info             Show CPU, firmware, display and boot info
   version          Show kernel version and build
   meminfo          Show the physical memory map
+  irqinfo          Show interrupt controllers, timer and counts
+  irqbench         Measure interrupt entry/exit and EOI cost
   reboot           Reset the machine
   panic [message]  Trigger a kernel panic (diagnostics)
+  fault <kind>     Raise a CPU exception: bp de ud gp pf df
   Keys: Backspace, Ctrl+U (kill line), Ctrl+C (cancel), Ctrl+L (clear)
 xenon> help
 Commands
@@ -113,16 +133,74 @@ Commands
   info             Show CPU, firmware, display and boot info
   version          Show kernel version and build
   meminfo          Show the physical memory map
+  irqinfo          Show interrupt controllers, timer and counts
+  irqbench         Measure interrupt entry/exit and EOI cost
   reboot           Reset the machine
   panic [message]  Trigger a kernel panic (diagnostics)
+  fault <kind>     Raise a CPU exception: bp de ud gp pf df
   Keys: Backspace, Ctrl+U (kill line), Ctrl+C (cancel), Ctrl+L (clear)
 xenon> version
-XENON OS 0.1.0  (V0.1 Bootable Foundation)
+XENON OS 0.2.0  (V0.2 CPU and Interrupts)
   Build          debug, x86_64
   Compiler       GCC 15.3.0
   Boot protocol  Limine, base revision 6
 xenon> HeLp
 unknown command: HeLp (type 'help' for a list)
+xenon> irqinfo
+Interrupts
+  Local APIC       id 0, version 0x14, xAPIC at 0x00000000fee00000
+  I/O APIC         id 0, GSI 0-23, at 0x00000000fec00000
+  Timer            LAPIC periodic, 100 Hz, input 62509839 Hz, count 625098
+  Physmap window   3 of 512 slots in use
+  Vector  Source             Count
+  0xe0    timer              141
+  0x31    IRQ 1  keyboard    30
+  0x34    IRQ 4  COM1        57
+  0xfe    LAPIC error        0 (ESR 0x0)
+  0xff    spurious           0
+  Timer uptime   142 ticks = 1.420 s
+  TSC uptime     1.442 s
+  Input dropped  serial 0, keyboard 0 bytes
+xenon> irqinfo
+Interrupts
+  Local APIC       id 0, version 0x14, xAPIC at 0x00000000fee00000
+  I/O APIC         id 0, GSI 0-23, at 0x00000000fec00000
+  Timer            LAPIC periodic, 100 Hz, input 62509839 Hz, count 625098
+  Physmap window   3 of 512 slots in use
+  Vector  Source             Count
+  0xe0    timer              143
+  0x31    IRQ 1  keyboard    30
+  0x34    IRQ 4  COM1        63
+  0xfe    LAPIC error        0 (ESR 0x0)
+  0xff    spurious           0
+  Timer uptime   144 ticks = 1.440 s
+  TSC uptime     1.463 s
+  Input dropped  serial 0, keyboard 0 bytes
+xenon> irqinfo
+Interrupts
+  Local APIC       id 0, version 0x14, xAPIC at 0x00000000fee00000
+  I/O APIC         id 0, GSI 0-23, at 0x00000000fec00000
+  Timer            LAPIC periodic, 100 Hz, input 62509839 Hz, count 625098
+  Physmap window   3 of 512 slots in use
+  Vector  Source             Count
+  0xe0    timer              447
+  0x31    IRQ 1  keyboard    30
+  0x34    IRQ 4  COM1        71
+  0xfe    LAPIC error        0 (ESR 0x0)
+  0xff    spurious           0
+  Timer uptime   447 ticks = 4.470 s
+  TSC uptime     4.493 s
+  Input dropped  serial 0, keyboard 0 bytes
+xenon> irqbench
+Interrupt micro-benchmark
+  Median of 7 rounds x 1000 operations, interrupts masked:
+  INT round trip (dispatch)  589 TSC ticks (235 ns)
+  LAPIC EOI write            16613 TSC ticks (6642 ns)
+xenon> fault bp
+[XENON] Breakpoint (#BP) at 0xffffffff80001833; resuming
+Resumed after the exception.
+xenon> fault nonsense
+usage: fault <kind>, kind is one of: bp de ud gp pf df
 xenon> clear
 [2J[Hxenon> reboot
 Rebooting...

@@ -7,6 +7,9 @@ Boots the ISO under QEMU and verifies, end to end:
   * every shell command, over serial and over the emulated PS/2 keyboard,
   * reboot (QEMU runs with -no-reboot, so a reset makes it exit),
   * panic handling (serial + screen, CPU halted afterwards),
+  * CPU exceptions (#DE #UD #GP #PF #DF): register dump, IST stack, halt,
+  * interrupts: timer rate against the TSC, IRQ counts, idle CPU use,
+    breakpoint resume,
   * UEFI boot via OVMF,
   * repeated unattended boots.
 
@@ -36,10 +39,21 @@ BOOT_SEQUENCE = [
     r"\[XENON\] Architecture: x86_64",
     r"\[XENON\] Bootloader: Limine 12\.11\.3, Limine base revision 6",
     r"\[XENON\] Initializing kernel\.\.\.",
+    r"\[XENON\] GDT and TSS loaded \(IST stacks for #DF, NMI, #MC\)",
+    r"\[XENON\] IDT loaded: 256 vectors",
     r"\[XENON\] CPU state verified: long mode",
     r"\[XENON\] Memory map: \d+ entries, [\d.]+ MiB usable",
+    r"\[XENON\] ACPI: revision \d+, (RSDT|XSDT) with \d+ tables",
+    r"\[XENON\] MADT: 2 CPUs \(2 enabled\), 1 I/O APIC, \d+ ISA overrides, \d+ NMI",
+    r"\[XENON\] Legacy 8259 PIC remapped to 0x20 and masked",
+    r"\[XENON\] Local APIC: id 0, version 0x[0-9a-f]+, \d+ LVT entries, xAPIC at 0x0*fee00000",
+    r"\[XENON\] I/O APIC: id 0, version 0x[0-9a-f]+, GSI 0-23, at 0x0*fec00000",
+    r"\[XENON\] Timer: LAPIC periodic at 100 Hz \(input \d+ kHz after /16, spread \d+ ppm\)",
     r"\[XENON\] Framebuffer initialized: \d+x\d+, 32 bpp",
-    r"\[XENON\] Keyboard: PS/2 controller detected",
+    r"\[XENON\] IRQ 1 \(keyboard\) -> GSI 1, edge active-high, vector 0x31",
+    r"\[XENON\] Keyboard: PS/2 controller detected \(IRQ 1\)",
+    r"\[XENON\] IRQ 4 \(COM1\) -> GSI 4, edge active-high, vector 0x34",
+    r"\[XENON\] Interrupts enabled",
     r"\[XENON\] Kernel initialization complete in \d+ us\.",
     r"\[XENON\] XENON OS successfully booted\.",
 ]
@@ -105,10 +119,11 @@ class Suite:
             out = vm.command("help")
             self.check("help: lists all commands",
                        all(c in out for c in ("help", "clear", "info", "version",
-                                              "meminfo", "reboot", "panic")), out)
+                                              "meminfo", "irqinfo", "irqbench", "reboot",
+                                              "panic", "fault")), out)
             out = vm.command("version")
-            self.check("version: shows 0.1.0 and compiler",
-                       "XENON OS 0.1.0" in out and "GCC 15.3.0" in out, out)
+            self.check("version: shows 0.2.0 and compiler",
+                       "XENON OS 0.2.0" in out and "GCC 15.3.0" in out, out)
             out = vm.command("info")
             self.check("info: CPU, firmware, framebuffer, TSC, uptime",
                        all(k in out for k in ("CPU", "Firmware", "BIOS", "Framebuffer",
@@ -132,12 +147,22 @@ class Suite:
             # Same shell over the emulated PS/2 keyboard (QMP send-key).
             start = vm.mark()
             vm.send_keys("version\n")
-            vm.wait_for(r"XENON OS 0\.1\.0[\s\S]*" + PROMPT, timeout=10, since=start)
+            vm.wait_for(r"XENON OS 0\.2\.0[\s\S]*" + PROMPT, timeout=10, since=start)
             self.check("ps/2 keyboard: typed 'version' runs the command", True)
             start = vm.mark()
             vm.send_keys("HeLp\n")
             vm.wait_for(r"unknown command: HeLp", timeout=10, since=start)
             self.check("ps/2 keyboard: shift produces upper case", True)
+            out = vm.command("irqinfo")
+            kbd = re.search(r"IRQ 1\s+keyboard\s+(\d+)", out)
+            # Every key press and release is one scancode byte and one IRQ.
+            self.check("irqinfo: keyboard interrupts counted (press + release per key)",
+                       kbd is not None and int(kbd.group(1)) >= 2 * len("version\nHeLp\n"), out)
+            com = re.search(r"IRQ 4\s+COM1\s+(\d+)", out)
+            self.check("irqinfo: serial interrupts counted",
+                       com is not None and int(com.group(1)) > 50, out)
+
+            self.check_interrupts(vm, "bios")
 
             out = vm.command("clear")
             self.check("clear: ANSI clear sent on serial", "\x1b[2J" in out, repr(out))
@@ -160,6 +185,89 @@ class Suite:
         finally:
             self.save_log(vm, "bios")
             vm.stop()
+
+    def check_interrupts(self, vm, name):
+        """Timer rate against the TSC, idle CPU, irqbench, breakpoint resume."""
+        def sample():
+            out = vm.command("irqinfo")
+            ticks = re.search(r"Timer uptime\s+(\d+) ticks", out)
+            tsc = re.search(r"TSC uptime\s+(\d+)\.(\d+) s", out)
+            err = re.search(r"LAPIC error\s+(\d+)", out)
+            spurious = re.search(r"spurious\s+(\d+)", out)
+            if not (ticks and tsc and err and spurious):
+                return None
+            return (int(ticks.group(1)), int(tsc.group(1)) + int(tsc.group(2)) / 1000.0,
+                    int(err.group(1)), int(spurious.group(1)))
+        a = sample()
+        idle = vm.idle_cpu_fraction(3.0)
+        b = sample()
+        self.check(f"{name}: irqinfo reports timer, LAPIC error and spurious counts",
+                   a is not None and b is not None)
+        if a and b:
+            tick_s = (b[0] - a[0]) / 100.0
+            tsc_s = b[1] - a[1]
+            ratio = tick_s / tsc_s if tsc_s else 0
+            self.check(f"{name}: timer ticks at 100 Hz (tick/TSC = {ratio:.4f})",
+                       0.97 < ratio < 1.03, f"{tick_s:.3f} s of ticks over {tsc_s:.3f} s")
+            self.check(f"{name}: no LAPIC errors", b[2] == 0, str(b))
+        self.check(f"{name}: idle shell halts the CPU ({idle * 100:.1f}% of a host core)",
+                   idle < 0.25, f"{idle:.3f}")
+        out = vm.command("irqbench", timeout=30)
+        self.check(f"{name}: irqbench reports INT and EOI cost",
+                   re.search(r"INT round trip \(dispatch\)\s+\d+ TSC ticks", out) is not None
+                   and re.search(r"LAPIC EOI write\s+\d+ TSC ticks", out) is not None, out)
+        out = vm.command("fault bp")
+        self.check(f"{name}: breakpoint exception reported and resumed",
+                   "Breakpoint (#BP) at 0xffffffff8" in out
+                   and "Resumed after the exception." in out, out)
+        out = vm.command("fault nonsense")
+        self.check(f"{name}: unknown fault kind rejected",
+                   "usage: fault <kind>" in out and "df" in out, out)
+
+    def test_exceptions(self):
+        """Each fatal exception kind: name, register dump, IST for #DF, halt."""
+        expected = {
+            "de": ("#DE", r"CPU exception 0 \(#DE divide error\)", None),
+            "ud": ("#UD", r"CPU exception 6 \(#UD invalid opcode\)", None),
+            "gp": ("#GP", r"CPU exception 13 \(#GP general protection\), error code 0x0", None),
+            "pf": ("#PF", r"CPU exception 14 \(#PF page fault\), error code 0x0",
+                   r"CR2 0000000000dead00[\s\S]*page fault: non-present page on read"
+                   r" in kernel mode"),
+            "df": ("#DF", r"CPU exception 8 \(#DF double fault\), error code 0x0",
+                   r"RSP 8000000000000000"),
+        }
+        for kind, (label, headline, extra) in expected.items():
+            print(f"[exception] fault {kind}")
+            vm = self.vm("bios")
+            try:
+                self.boot(vm, f"fault-{kind}")
+                start = vm.mark()
+                vm.send(f"fault {kind}\r")
+                vm.wait_for(r"System halted\.", timeout=10, since=start)
+                out = vm.output()[start:]
+                self.check(f"fault {kind}: {label} reported with name and error code",
+                           re.search(headline, out) is not None, out)
+                dump = all(re.search(r, out) for r in
+                           (r"RIP ffffffff8[0-9a-f]{7}  CS 0008", r"RSP [0-9a-f]{16}  SS 0010",
+                            r"RAX [0-9a-f]{16}", r"R15 [0-9a-f]{16}", r"CR3 [0-9a-f]{16}"))
+                self.check(f"fault {kind}: register dump present", dump, out)
+                if extra:
+                    detail = "CR2 and decoded error" if kind == "pf" else "IST stack used"
+                    self.check(f"fault {kind}: {detail}", re.search(extra, out) is not None,
+                               out)
+                if kind == "pf":
+                    img = vm.screendump(os.path.join(self.args.out, "fault-pf.ppm"))
+                    img.save_png(os.path.join(self.args.out, "fault-pf.png"))
+                    self.check("fault pf: panic banner on screen",
+                               img.count_color(PANIC_BG) > 1000)
+                before = vm.mark()
+                vm.send("help\r")
+                time.sleep(1.0)
+                self.check(f"fault {kind}: system halted", vm.mark() == before,
+                           repr(vm.output()[before:]))
+            finally:
+                self.save_log(vm, f"fault-{kind}")
+                vm.stop()
 
     def check_framebuffer(self, img, name):
         self.check(f"{name}: framebuffer is 1280x800", (img.width, img.height) == (1280, 800),
@@ -216,6 +324,11 @@ class Suite:
             self.check("uefi: header drawn", header > 2000, f"{header} accent pixels")
             out = vm.command("info")
             self.check("uefi: info works", "UEFI (64-bit)" in out, out)
+            start = vm.mark()
+            vm.send_keys("version\n")
+            vm.wait_for(r"XENON OS 0\.2\.0[\s\S]*" + PROMPT, timeout=10, since=start)
+            self.check("uefi: ps/2 keyboard works (IRQ 1)", True)
+            self.check_interrupts(vm, "uefi")
         finally:
             self.save_log(vm, "uefi")
             vm.stop()
@@ -236,7 +349,8 @@ class Suite:
         self.check(f"repeat: {ok}/{count} boots reached the shell", ok == count)
 
     def run(self):
-        cases = [self.test_bios_boot_and_commands, self.test_panic, self.test_uefi,
+        cases = [self.test_bios_boot_and_commands, self.test_panic, self.test_exceptions,
+                 self.test_uefi,
                  lambda: self.test_repeated_boots(self.args.repeat)]
         for case in cases:
             try:

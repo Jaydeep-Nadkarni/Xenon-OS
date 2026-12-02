@@ -3,24 +3,35 @@ Engineered for Speed.
 
 [XENON] Booting kernel...
 [XENON] Architecture: x86_64
-[XENON] Version: 0.1.0 (debug build)
+[XENON] Version: 0.2.0 (debug build)
 [XENON] Bootloader: Limine 12.11.3, Limine base revision 6, firmware BIOS
 [XENON] Initializing kernel...
+[XENON] GDT and TSS loaded (IST stacks for #DF, NMI, #MC)
+[XENON] IDT loaded: 256 vectors, exceptions report a register dump
 [XENON] CPU: 12th Gen Intel(R) Core(TM) i3-1215U
 [XENON] CPU state verified: long mode, 4-level paging, WP, NX
 [XENON] warning: TSC is not invariant; timings may drift with frequency scaling
-[XENON] TSC frequency: 2498150 kHz (from bootloader)
-[XENON] Memory map: 18 entries, 510.4 MiB usable
+[XENON] TSC frequency: 2494466 kHz (from bootloader)
+[XENON] Memory map: 18 entries, 510.2 MiB usable
+[XENON] ACPI: revision 0, RSDT with 5 tables, OEM 'BOCHS '
+[XENON] MADT: 2 CPUs (2 enabled), 1 I/O APIC, 5 ISA overrides, 1 NMI
+[XENON] Legacy 8259 PIC remapped to 0x20 and masked
+[XENON] Local APIC: id 0, version 0x14, 6 LVT entries, xAPIC at 0x00000000fee00000
+[XENON] I/O APIC: id 0, version 0x11, GSI 0-23, at 0x00000000fec00000
+[XENON] Timer: LAPIC periodic at 100 Hz (input 62335 kHz after /16, spread 955 ppm)
 [XENON] Framebuffer initialized: 1280x800, 32 bpp, 156x40 text console
-[XENON] Keyboard: PS/2 controller detected (polled)
-[XENON] Kernel initialization complete in 19802 us.
-[XENON] Init phases (us): early-log 2771 bootinfo 20 cpu 8648 fb-draw 6238 log-replay 1254 input 868
-[XENON] Bootloader: 169567 us (init -> kernel entry)
+[XENON] IRQ 1 (keyboard) -> GSI 1, edge active-high, vector 0x31
+[XENON] Keyboard: PS/2 controller detected (IRQ 1)
+[XENON] IRQ 4 (COM1) -> GSI 4, edge active-high, vector 0x34
+[XENON] Interrupts enabled
+[XENON] Kernel initialization complete in 37244 us.
+[XENON] Init phases (us): early-log 3468 bootinfo 42 cpu 8980 interrupts 7027 timer 7211 fb-draw 5298 log-replay 1556 input 3188
+[XENON] Bootloader: 160672 us (init -> kernel entry)
 [XENON] XENON OS successfully booted.
 Type 'help' for a list of commands.
 xenon> panic integration test
 
 [XENON] *** KERNEL PANIC ***
 [XENON] panic: integration test
-[XENON]   at kernel/core/shell.c:301
+[XENON]   at kernel/core/shell.c:309
 [XENON] System halted.
