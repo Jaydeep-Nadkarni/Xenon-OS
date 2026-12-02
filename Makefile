@@ -111,13 +111,13 @@ check-toolchain:
 	    exit 1; }
 
 toolchain:
-	scripts/build-toolchain.sh $(TOOLCHAIN_DIR)
+	bash scripts/build-toolchain.sh $(TOOLCHAIN_DIR)
 
 limine: $(LIMINE_STAMP)
 
 $(LIMINE_STAMP): scripts/fetch-limine.sh
 	@if [ -f $@ ] && [ "$$(cat $@)" = "$(LIMINE_VERSION)" ]; then touch $@; \
-	 else scripts/fetch-limine.sh $(LIMINE_DIR); fi
+	 else bash scripts/fetch-limine.sh $(LIMINE_DIR); fi
 
 # ---- kernel ------------------------------------------------------------------
 
