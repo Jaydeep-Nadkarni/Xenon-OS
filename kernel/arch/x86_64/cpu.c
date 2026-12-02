@@ -46,6 +46,9 @@ void arch_cpu_identify(struct cpu_info *info)
             info->model += ((a >> 16) & 0xf) << 4;
         info->has_tsc = (d >> 4) & 1;
         info->hypervisor = (c >> 31) & 1;
+        info->has_apic = (d >> 9) & 1;
+        info->has_x2apic = (c >> 21) & 1;
+        info->initial_apic_id = (uint8_t)(b >> 24);
     }
 
     cpuid(0x80000000u, 0, &a, &b, &c, &d);
@@ -74,6 +77,14 @@ void arch_cpu_identify(struct cpu_info *info)
     if (info->max_ext_leaf >= 0x80000007u) {
         cpuid(0x80000007u, 0, &a, &b, &c, &d);
         info->has_invariant_tsc = (d >> 8) & 1;
+    }
+    /* Physical address width; 36 bits is the architectural default when
+     * the leaf is absent (Intel SDM Vol. 3A, 4.1.4). */
+    info->phys_addr_bits = 36;
+    if (info->max_ext_leaf >= 0x80000008u) {
+        cpuid(0x80000008u, 0, &a, &b, &c, &d);
+        if ((a & 0xff) >= 32 && (a & 0xff) <= 52)
+            info->phys_addr_bits = a & 0xff;
     }
 }
 
