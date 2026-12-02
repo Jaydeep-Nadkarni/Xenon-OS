@@ -9,6 +9,7 @@ xorriso : UPDATE :      11 files added in 1 seconds
 xorriso : UPDATE :      11 files added in 1 seconds
 xorriso : UPDATE :  1.48% done
 xorriso : UPDATE :  1.48% done
+xorriso : UPDATE :  80.40% done
 ISO image produced: 2357 sectors
 Written to medium : 2357 sectors at LBA 0
 Writing to 'stdio:build/release/xenon.iso' completed successfully.
