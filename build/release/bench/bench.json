@@ -1,0 +1,211 @@
+{
+  "host": {
+    "machine": "x86_64",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu": "12th Gen Intel(R) Core(TM) i3-1215U",
+    "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+    "accel": "kvm"
+  },
+  "vm": "q35, 2 vCPU, 512 MiB, BIOS (SeaBIOS), Limine 12.11.3",
+  "kernel_elf_bytes": 47392,
+  "kernel_load_filesz": 29655,
+  "kernel_load_memsz": 94824,
+  "iso_bytes": 4827136,
+  "init_us": {
+    "n": 10,
+    "median": 24897.0,
+    "p90": 31161,
+    "min": 21560,
+    "max": 31161
+  },
+  "loader_us": {
+    "n": 10,
+    "median": 253358.5,
+    "p90": 408492,
+    "min": 139090,
+    "max": 408492
+  },
+  "wall_ms": {
+    "n": 10,
+    "median": 634.2558120000064,
+    "p90": 832.2201329999928,
+    "min": 463.8532079999891,
+    "max": 832.2201329999928
+  },
+  "phases_us": {
+    "early-log": {
+      "n": 10,
+      "median": 4045.0,
+      "p90": 9693,
+      "min": 3110,
+      "max": 9693
+    },
+    "bootinfo": {
+      "n": 10,
+      "median": 25.0,
+      "p90": 126,
+      "min": 15,
+      "max": 126
+    },
+    "cpu": {
+      "n": 10,
+      "median": 11033.5,
+      "p90": 12828,
+      "min": 8619,
+      "max": 12828
+    },
+    "fb-draw": {
+      "n": 10,
+      "median": 5931.5,
+      "p90": 6932,
+      "min": 5492,
+      "max": 6932
+    },
+    "log-replay": {
+      "n": 10,
+      "median": 2031.0,
+      "p90": 2982,
+      "min": 1634,
+      "max": 2982
+    },
+    "input": {
+      "n": 10,
+      "median": 1451.0,
+      "p90": 2325,
+      "min": 1091,
+      "max": 2325
+    }
+  },
+  "runs": [
+    {
+      "init_us": 26998,
+      "loader_us": 159797,
+      "wall_ms": 590.2693900000031,
+      "phases": {
+        "early-log": 3671,
+        "bootinfo": 21,
+        "cpu": 11549,
+        "fb-draw": 6932,
+        "log-replay": 2497,
+        "input": 2325
+      }
+    },
+    {
+      "init_us": 24842,
+      "loader_us": 139090,
+      "wall_ms": 463.8532079999891,
+      "phases": {
+        "early-log": 3904,
+        "bootinfo": 15,
+        "cpu": 11088,
+        "fb-draw": 6026,
+        "log-replay": 2268,
+        "input": 1538
+      }
+    },
+    {
+      "init_us": 25220,
+      "loader_us": 227574,
+      "wall_ms": 653.7954349999779,
+      "phases": {
+        "early-log": 3920,
+        "bootinfo": 26,
+        "cpu": 11489,
+        "fb-draw": 5957,
+        "log-replay": 2072,
+        "input": 1752
+      }
+    },
+    {
+      "init_us": 23541,
+      "loader_us": 408492,
+      "wall_ms": 740.2646550000043,
+      "phases": {
+        "early-log": 6145,
+        "bootinfo": 25,
+        "cpu": 8878,
+        "fb-draw": 5492,
+        "log-replay": 1634,
+        "input": 1364
+      }
+    },
+    {
+      "init_us": 28110,
+      "loader_us": 227755,
+      "wall_ms": 635.1166640000088,
+      "phases": {
+        "early-log": 5696,
+        "bootinfo": 31,
+        "cpu": 12616,
+        "fb-draw": 5906,
+        "log-replay": 1711,
+        "input": 2147
+      }
+    },
+    {
+      "init_us": 23250,
+      "loader_us": 285082,
+      "wall_ms": 832.2201329999928,
+      "phases": {
+        "early-log": 3110,
+        "bootinfo": 20,
+        "cpu": 10979,
+        "fb-draw": 6139,
+        "log-replay": 1752,
+        "input": 1248
+      }
+    },
+    {
+      "init_us": 24952,
+      "loader_us": 268301,
+      "wall_ms": 553.9014960000088,
+      "phases": {
+        "early-log": 4683,
+        "bootinfo": 24,
+        "cpu": 9817,
+        "fb-draw": 6243,
+        "log-replay": 2982,
+        "input": 1200
+      }
+    },
+    {
+      "init_us": 21560,
+      "loader_us": 238416,
+      "wall_ms": 633.394960000004,
+      "phases": {
+        "early-log": 4170,
+        "bootinfo": 27,
+        "cpu": 8619,
+        "fb-draw": 5660,
+        "log-replay": 1990,
+        "input": 1091
+      }
+    },
+    {
+      "init_us": 23677,
+      "loader_us": 303251,
+      "wall_ms": 718.0601700000011,
+      "phases": {
+        "early-log": 3301,
+        "bootinfo": 25,
+        "cpu": 10144,
+        "fb-draw": 5648,
+        "log-replay": 2316,
+        "input": 2240
+      }
+    },
+    {
+      "init_us": 31161,
+      "loader_us": 279446,
+      "wall_ms": 610.221590000009,
+      "phases": {
+        "early-log": 9693,
+        "bootinfo": 126,
+        "cpu": 12828,
+        "fb-draw": 5703,
+        "log-replay": 1702,
+        "input": 1107
+      }
+    }
+  ]
+}
