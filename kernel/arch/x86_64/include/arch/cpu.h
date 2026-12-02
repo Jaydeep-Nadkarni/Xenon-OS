@@ -9,12 +9,37 @@
 #define XENON_ARCH_CPU_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <xenon/compiler.h>
 
 static inline void arch_irq_disable(void)
 {
     __asm__ volatile("cli" ::: "memory");
+}
+
+static inline void arch_irq_enable(void)
+{
+    __asm__ volatile("sti" ::: "memory");
+}
+
+static inline bool arch_irq_enabled(void)
+{
+    uint64_t flags;
+    __asm__ volatile("pushfq; popq %0" : "=r"(flags) : : "memory");
+    return flags & (1u << 9);
+}
+
+/*
+ * Enable interrupts and halt until the next one, atomically: STI delays
+ * interrupt recognition until after the following instruction, so an
+ * interrupt that became pending while IF was 0 wakes the HLT instead of
+ * being taken before it (the classic lost-wakeup race). Returns with
+ * interrupts enabled.
+ */
+static inline void arch_irq_enable_and_wait(void)
+{
+    __asm__ volatile("sti; hlt" ::: "memory");
 }
 
 /* Spin-loop hint: lowers power and avoids memory-order mis-speculation. */
@@ -49,6 +74,31 @@ static inline uint64_t arch_read_cr4(void)
     return v;
 }
 
+static inline uint64_t arch_read_cr2(void)
+{
+    uint64_t v;
+    __asm__ volatile("mov %%cr2, %0" : "=r"(v));
+    return v;
+}
+
+static inline uint64_t arch_read_cr3(void)
+{
+    uint64_t v;
+    __asm__ volatile("mov %%cr3, %0" : "=r"(v));
+    return v;
+}
+
+static inline void arch_invlpg(const volatile void *addr)
+{
+    __asm__ volatile("invlpg (%0)" : : "r"(addr) : "memory");
+}
+
+static inline void arch_wrmsr(uint32_t msr, uint64_t value)
+{
+    __asm__ volatile("wrmsr" : : "c"(msr), "a"((uint32_t)value), "d"((uint32_t)(value >> 32))
+                     : "memory");
+}
+
 static inline uint64_t arch_rdmsr(uint32_t msr)
 {
     uint32_t lo, hi;
@@ -66,6 +116,10 @@ struct cpu_info {
     bool has_invariant_tsc;     /* CPUID 0x80000007 EDX[8] */
     bool has_nx;                /* CPUID 0x80000001 EDX[20] */
     bool hypervisor;            /* CPUID 1 ECX[31] */
+    bool has_apic;              /* CPUID 1 EDX[9] */
+    bool has_x2apic;            /* CPUID 1 ECX[21] */
+    uint8_t initial_apic_id;    /* CPUID 1 EBX[31:24] */
+    uint8_t phys_addr_bits;     /* CPUID 0x80000008 EAX[7:0] (MAXPHYADDR) */
 };
 
 /* Fill `info` from CPUID. Safe to call at any time after entry. */
@@ -96,5 +150,15 @@ XN_NORETURN void arch_halt_forever(void);
  * control register, and finally a deliberate triple fault. Never returns.
  */
 XN_NORETURN void arch_reboot(void);
+
+/*
+ * Diagnostics: deliberately raise the CPU exception named by `kind` (see
+ * arch_fault_kinds). "bp" returns normally after the breakpoint handler
+ * resumes; all others end in a panic. Returns false for an unknown kind.
+ */
+bool arch_trigger_fault(const char *kind);
+
+/* The index-th supported fault kind, or NULL past the end. */
+const char *arch_fault_kinds(size_t index);
 
 #endif /* XENON_ARCH_CPU_H */

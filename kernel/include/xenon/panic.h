@@ -14,6 +14,14 @@
 XN_NORETURN XN_COLD void panic_at(const char *file, int line, const char *fmt, ...)
     XN_PRINTF(3, 4);
 
+/*
+ * As panic_at, plus `details`: preformatted multi-line text (e.g. a register
+ * dump) printed after the message, one indented line per '
+'.
+ */
+XN_NORETURN XN_COLD void panic_at_details(const char *file, int line, const char *details,
+                                          const char *fmt, ...) XN_PRINTF(4, 5);
+
 #define panic(...) panic_at(__FILE__, __LINE__, __VA_ARGS__)
 
 /* Always-on assertion: kernel invariants are checked in release builds too. */
