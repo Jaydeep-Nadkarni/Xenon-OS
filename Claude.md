@@ -20,12 +20,12 @@ Every subsystem must be implemented as part of XENON OS unless an explicitly app
 | Kernel | Hybrid |
 | Language | C11, freestanding |
 | Low-level code | x86_64 Assembly |
-| Bootloader | Limine |
-| Compiler | x86_64-elf GCC |
+| Bootloader | Limine 12.11.3, protocol base revision 6 |
+| Compiler | x86_64-elf GCC 15.3.0 + binutils 2.46.1 (built from source) |
 | Build | GNU Make |
-| Emulator | QEMU |
+| Emulator | QEMU (8.2.2 from Ubuntu 24.04) |
 | Debugger | GDB |
-| Development | WSL2 Ubuntu |
+| Development | WSL2 Ubuntu 24.04 LTS |
 
 Use established standards and maintain a reproducible toolchain.
 
@@ -344,6 +344,67 @@ At the end of each milestone, report:
 5. Known limitations.
 6. Performance measurements, if applicable.
 7. Next recommended milestone.
+
+## 14. Current Implementation State
+
+**Completed milestone:** V0.1 Bootable Foundation, finished 2026-12-02 and
+verified in QEMU under BIOS and UEFI. Next: V0.2 CPU and Interrupts. See
+`docs/roadmap.md`.
+
+### Environment facts
+
+- **WSL distribution:** `Ubuntu-24.04`, used as **root**; no user account
+  was created.
+- **Toolchain:** `/root/opt/xenon-cross/bin/x86_64-elf-*`, which the
+  Makefile finds automatically through `TOOLCHAIN_DIR`. Rebuild it with
+  `bash scripts/build-toolchain.sh`; the pinned checksums are in
+  `scripts/toolchain.sha256`.
+- **Limine:** `scripts/fetch-limine.sh` downloads it into `boot/limine/`
+  (gitignored), cached in `~/.cache/xenon`. Its version and SHA-256 are
+  pinned in that script and in the Makefile. `kernel/include/limine.h` is
+  vendored from limine-protocol commit `877c2d4c`.
+- **KVM:** `/dev/kvm` is available in WSL2, so QEMU uses `-accel kvm`. This
+  is nested virtualization, and port-I/O VM exits are expensive (about
+  10 µs each).
+- **Running commands from Windows:** use
+  `.\scripts\xenon.ps1 <make args>`, or
+  `wsl -d Ubuntu-24.04 -u root --cd "<repo>" -- make ...`.
+- **Git Bash quirk:** when calling `wsl` from Git Bash, set
+  `MSYS_NO_PATHCONV=1`, or MSYS rewrites Linux paths.
+- **No AF_UNIX sockets on Windows-drive mounts.** They do not work on
+  `/mnt/*`, so QMP sockets for tests live in `/tmp`.
+
+### Verification gate (run before declaring any change done)
+
+```bash
+make clean && make                      # -Werror: must be warning-free
+make test                               # unit (ASan/UBSan) + QEMU integration
+make BUILD=release && make BUILD=release test-integration
+```
+
+**Performance-relevant changes:** also run `make BUILD=release bench`, then
+record before/after numbers in `docs/benchmarks.md`.
+
+### Invariants established in V0.1 (keep them)
+
+- **Only `kernel/core/bootinfo.c` includes `<limine.h>`.** Everything else
+  uses `struct boot_info`.
+- **Treat bootloader data as untrusted.** Validate pointers against the
+  higher half and the HHDM, bound every count, and overflow-check every size.
+- **Serial is the primary diagnostic channel and stays plain text.** Tests
+  grep it. Colour belongs to the framebuffer only.
+- **Boot-log lines keep their format.** `scripts/qemu_test.py` checks the
+  `[XENON] ...` lines and their order, so a change to a boot message must
+  update the test.
+- **Never read back from the framebuffer.** It is write-combining memory.
+- **No FP/SIMD in the kernel.** The kernel is built with `-mno-sse` and
+  related flags.
+- **Pure logic lives apart from hardware access,** so it gets host unit
+  tests. Examples: `kbd_set1.c`, `line_editor.c`, `memmap.c`, `format.c`,
+  `units.c`.
+- **No dynamic allocation exists yet.** Static buffers are sized and
+  documented, and an overflow is reported instead of being silently
+  truncated.
 
 ---
 
