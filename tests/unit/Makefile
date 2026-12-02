@@ -17,8 +17,11 @@ FORMAT_SRCS := test_format.c $(ROOT)/kernel/lib/format.c $(ROOT)/kernel/lib/unit
 INPUT_SRCS  := test_input.c $(ROOT)/kernel/drivers/kbd_set1.c \
                $(ROOT)/kernel/core/line_editor.c
 MEMMAP_SRCS := test_memmap.c $(ROOT)/kernel/core/memmap.c $(ROOT)/kernel/core/clock.c
+ACPI_SRCS   := test_acpi.c $(ROOT)/kernel/core/acpi.c $(ROOT)/kernel/core/madt.c
+TIMER_SRCS  := test_timer.c $(ROOT)/kernel/core/timer.c
 
-TEST_BINS := $(OUT)/test_format $(OUT)/test_string $(OUT)/test_input $(OUT)/test_memmap
+TEST_BINS := $(OUT)/test_format $(OUT)/test_string $(OUT)/test_input $(OUT)/test_memmap \
+             $(OUT)/test_acpi $(OUT)/test_timer
 
 .PHONY: all run clean
 all: run
@@ -37,6 +40,14 @@ $(OUT)/test_input: $(INPUT_SRCS) test.h | $(OUT)
 $(OUT)/test_memmap: $(MEMMAP_SRCS) test.h | $(OUT)
 	@echo "  HOSTCC  $@"
 	@$(HOSTCC) $(CFLAGS) $(MEMMAP_SRCS) -o $@
+
+$(OUT)/test_acpi: $(ACPI_SRCS) test.h | $(OUT)
+	@echo "  HOSTCC  $@"
+	@$(HOSTCC) $(CFLAGS) $(ACPI_SRCS) -o $@
+
+$(OUT)/test_timer: $(TIMER_SRCS) test.h | $(OUT)
+	@echo "  HOSTCC  $@"
+	@$(HOSTCC) $(CFLAGS) $(TIMER_SRCS) -o $@
 
 # Kernel string functions are renamed to xn_* so they never shadow libc's.
 $(OUT)/kstring.o: $(ROOT)/kernel/lib/string.c string_rename.h | $(OUT)
