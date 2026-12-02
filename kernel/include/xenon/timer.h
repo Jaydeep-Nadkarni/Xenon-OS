@@ -29,9 +29,10 @@ void timer_tick(void);
 uint64_t timer_ticks(void);
 
 /*
- * rate = counter_delta * ref_hz / ref_delta, computed without overflow.
- * Returns false for a zero `ref_delta` or `ref_hz`, or if the result does
- * not fit in 64 bits.
+ * rate = counter_delta * ref_hz / ref_delta (rounded down), computed without
+ * overflow. Returns false for a zero `ref_delta` or `ref_hz`, or if the
+ * result or the intermediate product counter_delta * (ref_hz % ref_delta)
+ * does not fit in 64 bits (never the case for realistic timer samples).
  */
 bool timer_rate_from_sample(uint64_t counter_delta, uint64_t ref_delta, uint64_t ref_hz,
                             uint64_t *rate_hz);
