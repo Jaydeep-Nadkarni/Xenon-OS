@@ -2,10 +2,10 @@
 /*
  * XENON OS — kernel shell.
  *
- * Input is polled from serial and the PS/2 keyboard (no interrupts exist
- * until V0.2), so the idle loop spins with PAUSE. This keeps one host core
- * busy under QEMU; it is replaced by interrupt-driven input plus HLT once the
- * IDT and interrupt controllers are in place.
+ * Input arrives by interrupt (serial IRQ 4, keyboard IRQ 1) into ring
+ * buffers. When none holds unconsumed bytes, the idle loop halts the CPU
+ * until the next interrupt (timer tick or input), so an idle shell uses
+ * almost no CPU time.
  */
 #include <arch/cpu.h>
 #include <xenon/bootinfo.h>
@@ -14,11 +14,13 @@
 #include <xenon/drivers/fbcon.h>
 #include <xenon/drivers/keyboard.h>
 #include <xenon/drivers/serial.h>
+#include <xenon/irq.h>
 #include <xenon/kernel.h>
 #include <xenon/line_editor.h>
 #include <xenon/panic.h>
 #include <xenon/shell.h>
 #include <xenon/string.h>
+#include <xenon/timer.h>
 #include <xenon/units.h>
 #include <xenon/version.h>
 
@@ -39,6 +41,9 @@ static void cmd_version(int argc, char **argv);
 static void cmd_meminfo(int argc, char **argv);
 static void cmd_reboot(int argc, char **argv);
 static void cmd_panic(int argc, char **argv);
+static void cmd_irqinfo(int argc, char **argv);
+static void cmd_irqbench(int argc, char **argv);
+static void cmd_fault(int argc, char **argv);
 
 static const struct command commands[] = {
     { "help",    "help",            "List available commands",                   cmd_help },
@@ -46,8 +51,11 @@ static const struct command commands[] = {
     { "info",    "info",            "Show CPU, firmware, display and boot info", cmd_info },
     { "version", "version",         "Show kernel version and build",             cmd_version },
     { "meminfo", "meminfo",         "Show the physical memory map",              cmd_meminfo },
+    { "irqinfo", "irqinfo",         "Show interrupt controllers, timer and counts", cmd_irqinfo },
+    { "irqbench", "irqbench",       "Measure interrupt entry/exit and EOI cost", cmd_irqbench },
     { "reboot",  "reboot",          "Reset the machine",                         cmd_reboot },
     { "panic",   "panic [message]", "Trigger a kernel panic (diagnostics)",      cmd_panic },
+    { "fault",   "fault <kind>",    "Raise a CPU exception: bp de ud gp pf df",  cmd_fault },
 };
 
 /* ---- output helpers ---- */
@@ -185,7 +193,7 @@ static void cmd_info(int argc, char **argv)
     field("Serial");
     console_puts(serial_present() ? "COM1, 115200 8N1\n" : "not detected\n");
     field("Keyboard");
-    console_puts(ps2kbd_present() ? "PS/2 (i8042, polled)\n" : "not detected\n");
+    console_puts(ps2kbd_present() ? "PS/2 (i8042, IRQ 1)\n" : "not detected\n");
 
     field("HHDM offset");
     kprintf("%p\n", (void *)(uintptr_t)bi->hhdm_offset);
@@ -303,6 +311,54 @@ static void cmd_panic(int argc, char **argv)
     panic("test panic requested from the shell");
 }
 
+static void cmd_irqinfo(int argc, char **argv)
+{
+    (void)argc;
+    (void)argv;
+    heading("Interrupts");
+    arch_irq_report();
+    uint64_t ticks = timer_ticks();
+    uint32_t hz = timer_hz();
+    field("Timer uptime");
+    if (hz)
+        kprintf("%llu ticks = %llu.%03llu s\n", (unsigned long long)ticks,
+                (unsigned long long)(ticks / hz),
+                (unsigned long long)(ticks % hz * 1000 / hz));
+    else
+        console_puts("timer not running\n");
+    field("TSC uptime");
+    uint64_t us;
+    if (clock_ticks_to_us(clock_ticks() - clock_entry_ticks(), &us))
+        kprintf("%llu.%03llu s\n", (unsigned long long)(us / 1000000),
+                (unsigned long long)(us % 1000000 / 1000));
+    else
+        console_puts("unknown\n");
+    field("Input dropped");
+    kprintf("serial %u, keyboard %u bytes\n", serial_rx_dropped(), ps2kbd_dropped());
+}
+
+static void cmd_irqbench(int argc, char **argv)
+{
+    (void)argc;
+    (void)argv;
+    heading("Interrupt micro-benchmark");
+    arch_irq_benchmark();
+}
+
+static void cmd_fault(int argc, char **argv)
+{
+    if (argc == 2 && arch_trigger_fault(argv[1])) {
+        console_puts("Resumed after the exception.\n");
+        return;
+    }
+    console_set_color(THEME_WARN);
+    console_puts("usage: fault <kind>, kind is one of:");
+    for (size_t i = 0; arch_fault_kinds(i); i++)
+        kprintf(" %s", arch_fault_kinds(i));
+    console_reset_color();
+    console_putc('\n');
+}
+
 /* ---- main loop ---- */
 
 static void execute(char *line)
@@ -344,7 +400,16 @@ void shell_run(void)
     for (;;) {
         int ch = console_poll_char();
         if (ch < 0) {
-            arch_cpu_relax();
+            /*
+             * Check for pending input with interrupts masked, then STI;HLT:
+             * an interrupt arriving after the check is held until the HLT,
+             * so it wakes the CPU instead of being missed.
+             */
+            arch_irq_disable();
+            if (console_input_pending())
+                arch_irq_enable();
+            else
+                arch_irq_enable_and_wait();
             continue;
         }
         size_t count = 0;

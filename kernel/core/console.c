@@ -88,6 +88,11 @@ void console_set_cursor_visible(bool visible)
     fbcon_set_cursor_visible(visible);
 }
 
+bool console_input_pending(void)
+{
+    return serial_rx_pending() || ps2kbd_pending();
+}
+
 int console_poll_char(void)
 {
     int c = serial_try_getc();
