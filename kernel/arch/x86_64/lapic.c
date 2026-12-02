@@ -58,7 +58,7 @@
 #define TIMER_DIVIDER       16u
 
 #define CALIBRATION_SAMPLES 3
-#define CALIBRATION_US      1000u
+#define CALIBRATION_US      2000u
 
 static volatile uint32_t *regs;
 static uint32_t last_error;
