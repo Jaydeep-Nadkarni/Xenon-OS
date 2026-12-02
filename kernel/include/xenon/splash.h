@@ -9,8 +9,9 @@
 #include <xenon/drivers/framebuffer.h>
 
 /*
- * Clear the screen and draw the XENON OS header. Returns the header height
- * in pixels; the console should start at that offset.
+ * Draw the XENON OS header band (background included). Returns its height
+ * in pixels, or 0 if the screen is too small for one. The caller owns the
+ * area below the header (the console clears it).
  */
 uint32_t splash_draw(const struct framebuffer *fb);
 

@@ -104,6 +104,8 @@ static void init_display(void)
     }
     uint32_t header = splash_draw(&primary_fb);
     if (!fbcon_init(&primary_fb, header)) {
+        fb_fill_rect(&primary_fb, 0, header, primary_fb.width, primary_fb.height - header,
+                     fb_pack_rgb(&primary_fb, 0, 0, 0));
         log_warn("Framebuffer too small for a console; continuing with serial only");
         return;
     }

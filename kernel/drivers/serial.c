@@ -6,6 +6,12 @@
  * 1.8432 MHz reference clock (divisor 1 = 115200 baud). Interrupts are not
  * used in V0.1; transmission busy-waits on the Transmitter Holding Register
  * with a bounded spin so a wedged UART cannot hang the kernel.
+ *
+ * Performance: every port access is a VM exit under virtualisation (and a
+ * slow ISA-bus cycle on hardware). When LSR.THRE is set on a 16550A with
+ * FIFOs enabled, the whole 16-byte transmit FIFO is empty, so up to 16 bytes
+ * are written per status poll instead of one. Measured effect is recorded
+ * in docs/benchmarks.md. UARTs without a working FIFO fall back to 1.
  */
 #include <stdint.h>
 #include <arch/cpu.h>
@@ -18,6 +24,7 @@
 #define UART_DATA        0  /* RBR (read) / THR (write); DLL when DLAB=1 */
 #define UART_IER         1  /* interrupt enable; DLM when DLAB=1 */
 #define UART_FCR         2  /* FIFO control (write) */
+#define UART_IIR         2  /* interrupt identification (read) */
 #define UART_LCR         3  /* line control */
 #define UART_MCR         4  /* modem control */
 #define UART_LSR         5  /* line status */
@@ -29,10 +36,15 @@
 #define MCR_LOOPBACK     0x1E  /* loopback + RTS + OUT1 + OUT2 */
 #define LSR_DATA_READY   0x01
 #define LSR_THR_EMPTY    0x20
+#define IIR_FIFO_MASK    0xC0
+#define IIR_FIFO_ENABLED 0xC0  /* both bits set: 16550A with working FIFO */
+#define FIFO_DEPTH       16
 
 #define TX_SPIN_LIMIT    100000
 
 static bool uart_ok;
+static uint8_t tx_burst;    /* bytes writable after observing THRE */
+static uint8_t tx_credit;   /* bytes still writable without polling LSR */
 
 bool serial_init(void)
 {
@@ -59,6 +71,8 @@ bool serial_init(void)
     }
 
     outb(COM1 + UART_MCR, MCR_DTR_RTS_OUT2); /* normal operation */
+    tx_burst = (inb(COM1 + UART_IIR) & IIR_FIFO_MASK) == IIR_FIFO_ENABLED ? FIFO_DEPTH : 1;
+    tx_credit = 0;
     /* Drain anything that arrived before init (e.g. firmware noise). */
     for (int i = 0; i < 64 && (inb(COM1 + UART_LSR) & LSR_DATA_READY); i++)
         (void)inb(COM1 + UART_DATA);
@@ -73,14 +87,17 @@ bool serial_present(void)
 
 static void tx_byte(uint8_t b)
 {
-    for (int i = 0; i < TX_SPIN_LIMIT; i++) {
-        if (inb(COM1 + UART_LSR) & LSR_THR_EMPTY) {
-            outb(COM1 + UART_DATA, b);
-            return;
+    if (tx_credit == 0) {
+        int i = 0;
+        while (!(inb(COM1 + UART_LSR) & LSR_THR_EMPTY)) {
+            if (++i == TX_SPIN_LIMIT)
+                return;     /* transmitter stuck: drop the byte, never hang */
+            arch_cpu_relax();
         }
-        arch_cpu_relax();
+        tx_credit = tx_burst;
     }
-    /* Transmitter stuck: drop the byte rather than hang the kernel. */
+    outb(COM1 + UART_DATA, b);
+    tx_credit--;
 }
 
 void serial_putc(char c)

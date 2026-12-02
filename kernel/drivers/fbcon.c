@@ -125,8 +125,9 @@ void fbcon_clear(void)
     for (uint32_t r = 0; r < con.rows; r++)
         for (uint32_t c = 0; c < con.cols; c++)
             grid[r][c] = (struct cell){ ' ', blank_attr };
-    fb_fill_rect(con.fb, con.x0, con.y0, con.cols * FONT_WIDTH,
-                 con.rows * FONT_HEIGHT, con.pixel[con.attr >> 4]);
+    /* Clear the whole region below `top_px`, margins included. */
+    fb_fill_rect(con.fb, 0, con.y0, con.fb->width, con.fb->height - con.y0,
+                 con.pixel[con.attr >> 4]);
     con.cx = con.cy = 0;
     cursor_draw();
 }
