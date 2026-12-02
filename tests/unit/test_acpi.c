@@ -287,7 +287,8 @@ static uint8_t *madt_with(const uint8_t *entries, size_t len, size_t *total)
     uint8_t *t = calloc(1, *total);
     memcpy(t, "APIC", 4);
     put32(t + ACPI_SDT_HEADER_SIZE, 0xfee00000u);
-    memcpy(t + ACPI_SDT_HEADER_SIZE + 8, entries, len);
+    if (len)
+        memcpy(t + ACPI_SDT_HEADER_SIZE + 8, entries, len);
     return t;
 }
 
