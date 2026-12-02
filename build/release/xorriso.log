@@ -1,0 +1,16 @@
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev 'stdio:build/release/xenon.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data,  114g free
+Added to ISO image: directory '/'='/mnt/d/Programming/Projects/Xenon OS/build/release/iso_root'
+xorriso : UPDATE :      11 files added in 1 seconds
+xorriso : UPDATE :      11 files added in 1 seconds
+xorriso : UPDATE :  1.48% done
+xorriso : UPDATE :  1.48% done
+xorriso : UPDATE :  80.40% done
+ISO image produced: 2357 sectors
+Written to medium : 2357 sectors at LBA 0
+Writing to 'stdio:build/release/xenon.iso' completed successfully.
+
