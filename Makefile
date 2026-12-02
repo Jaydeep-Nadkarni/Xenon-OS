@@ -187,11 +187,11 @@ test-unit:
 	@$(MAKE) --no-print-directory -C tests/unit HOSTCC=$(HOSTCC)
 
 test-integration: $(ISO)
-	$(PYTHON) -I scripts/qemu_test.py --iso $(ISO) --accel $(QEMU_ACCEL) \
+	$(PYTHON) scripts/qemu_test.py --iso $(ISO) --accel $(QEMU_ACCEL) \
 	    --ovmf-code $(OVMF_CODE) --ovmf-vars $(OVMF_VARS) --out $(BUILD_DIR)/test
 
 bench: $(ISO)
-	$(PYTHON) -I scripts/bench.py --iso $(ISO) --accel $(QEMU_ACCEL) \
+	$(PYTHON) scripts/bench.py --iso $(ISO) --accel $(QEMU_ACCEL) \
 	    --kernel $(KERNEL) --out $(BUILD_DIR)/bench
 
 size: $(KERNEL)
