@@ -1,0 +1,1077 @@
+
+Merging object attributes
+
+
+Discarded input sections
+
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/arch/x86_64/cpu.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/arch/x86_64/cpu.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/arch/x86_64/cpu.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/arch/x86_64/cpu.o
+ .eh_frame      0x0000000000000000       0xa8 build/debug/obj/kernel/arch/x86_64/cpu.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/arch/x86_64/entry.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/arch/x86_64/entry.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/arch/x86_64/entry.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/arch/x86_64/entry.o
+ .eh_frame      0x0000000000000000       0x38 build/debug/obj/kernel/arch/x86_64/entry.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/arch/x86_64/reset.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/arch/x86_64/reset.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/arch/x86_64/reset.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/arch/x86_64/reset.o
+ .eh_frame      0x0000000000000000       0x68 build/debug/obj/kernel/arch/x86_64/reset.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/core/bootinfo.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/core/bootinfo.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/core/bootinfo.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/core/bootinfo.o
+ .eh_frame      0x0000000000000000      0x198 build/debug/obj/kernel/core/bootinfo.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/core/clock.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/core/clock.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/core/clock.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/core/clock.o
+ .eh_frame      0x0000000000000000       0xb8 build/debug/obj/kernel/core/clock.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/core/console.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/core/console.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/core/console.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/core/console.o
+ .eh_frame      0x0000000000000000      0x1b8 build/debug/obj/kernel/core/console.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/core/line_editor.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/core/line_editor.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/core/line_editor.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/core/line_editor.o
+ .eh_frame      0x0000000000000000       0xa0 build/debug/obj/kernel/core/line_editor.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/core/log.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/core/log.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/core/log.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/core/log.o
+ .eh_frame      0x0000000000000000       0xf8 build/debug/obj/kernel/core/log.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/core/main.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/core/main.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/core/main.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/core/main.o
+ .eh_frame      0x0000000000000000      0x128 build/debug/obj/kernel/core/main.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/core/memmap.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/core/memmap.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/core/memmap.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/core/memmap.o
+ .eh_frame      0x0000000000000000       0x68 build/debug/obj/kernel/core/memmap.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/core/panic.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/core/panic.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/core/panic.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/core/panic.o
+ .eh_frame      0x0000000000000000       0xe0 build/debug/obj/kernel/core/panic.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/core/shell.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/core/shell.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/core/shell.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/core/shell.o
+ .eh_frame      0x0000000000000000      0x248 build/debug/obj/kernel/core/shell.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/core/splash.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/core/splash.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/core/splash.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/core/splash.o
+ .eh_frame      0x0000000000000000       0xa0 build/debug/obj/kernel/core/splash.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/drivers/fbcon.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/drivers/fbcon.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/drivers/fbcon.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/drivers/fbcon.o
+ .eh_frame      0x0000000000000000      0x218 build/debug/obj/kernel/drivers/fbcon.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/drivers/framebuffer.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/drivers/framebuffer.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/drivers/framebuffer.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/drivers/framebuffer.o
+ .eh_frame      0x0000000000000000      0x118 build/debug/obj/kernel/drivers/framebuffer.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/drivers/kbd_set1.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/drivers/kbd_set1.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/drivers/kbd_set1.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/drivers/kbd_set1.o
+ .eh_frame      0x0000000000000000       0x70 build/debug/obj/kernel/drivers/kbd_set1.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/drivers/ps2kbd.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/drivers/ps2kbd.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/drivers/ps2kbd.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/drivers/ps2kbd.o
+ .eh_frame      0x0000000000000000       0x70 build/debug/obj/kernel/drivers/ps2kbd.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/drivers/serial.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/drivers/serial.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/drivers/serial.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/drivers/serial.o
+ .eh_frame      0x0000000000000000       0xc0 build/debug/obj/kernel/drivers/serial.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/lib/font8x16.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/lib/font8x16.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/lib/font8x16.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/lib/font8x16.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/lib/format.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/lib/format.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/lib/format.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/lib/format.o
+ .eh_frame      0x0000000000000000      0x190 build/debug/obj/kernel/lib/format.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/lib/string.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/lib/string.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/lib/string.o
+ .text.memcmp   0x0000000000000000       0x45 build/debug/obj/kernel/lib/string.o
+ .text.strncmp  0x0000000000000000       0x33 build/debug/obj/kernel/lib/string.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/lib/string.o
+ .eh_frame      0x0000000000000000       0xb8 build/debug/obj/kernel/lib/string.o
+ .text          0x0000000000000000        0x0 build/debug/obj/kernel/lib/units.o
+ .data          0x0000000000000000        0x0 build/debug/obj/kernel/lib/units.o
+ .bss           0x0000000000000000        0x0 build/debug/obj/kernel/lib/units.o
+ .comment       0x0000000000000000       0x13 build/debug/obj/kernel/lib/units.o
+ .eh_frame      0x0000000000000000       0x58 build/debug/obj/kernel/lib/units.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+                0xffffffff80000000                . = 0xffffffff80000000
+                0xffffffff80000000                __kernel_start = .
+
+.limine_requests
+                0xffffffff80000000      0x2d0
+ *(.limine_requests_start)
+ .limine_requests_start
+                0xffffffff80000000       0x20 build/debug/obj/kernel/core/bootinfo.o
+ *(.limine_requests)
+ .limine_requests
+                0xffffffff80000020      0x298 build/debug/obj/kernel/core/bootinfo.o
+ *(.limine_requests_end)
+ *fill*         0xffffffff800002b8        0x8 
+ .limine_requests_end
+                0xffffffff800002c0       0x10 build/debug/obj/kernel/core/bootinfo.o
+                0xffffffff80001000                . = ALIGN (CONSTANT (MAXPAGESIZE))
+
+.text           0xffffffff80001000     0x4bf3
+                0xffffffff80001000                __text_start = .
+ *(.text .text.*)
+ .text.cpuid    0xffffffff80001000       0x23 build/debug/obj/kernel/arch/x86_64/cpu.o
+ *fill*         0xffffffff80001023       0x1d 
+ .text.put_reg  0xffffffff80001040       0x3c build/debug/obj/kernel/arch/x86_64/cpu.o
+ *fill*         0xffffffff8000107c        0x4 
+ .text.arch_cpu_identify
+                0xffffffff80001080      0x27d build/debug/obj/kernel/arch/x86_64/cpu.o
+                0xffffffff80001080                arch_cpu_identify
+ .text.arch_check_boot_state
+                0xffffffff800012fd       0xf7 build/debug/obj/kernel/arch/x86_64/cpu.o
+                0xffffffff800012fd                arch_check_boot_state
+ .text.arch_halt_forever
+                0xffffffff800013f4        0x4 build/debug/obj/kernel/arch/x86_64/cpu.o
+                0xffffffff800013f4                arch_halt_forever
+ .text._start   0xffffffff800013f8       0x14 build/debug/obj/kernel/arch/x86_64/entry.o
+                0xffffffff800013f8                _start
+ .text.settle   0xffffffff8000140c       0x1a build/debug/obj/kernel/arch/x86_64/reset.o
+ .text.triple_fault
+                0xffffffff80001426       0x20 build/debug/obj/kernel/arch/x86_64/reset.o
+ .text.arch_reboot
+                0xffffffff80001446       0x52 build/debug/obj/kernel/arch/x86_64/reset.o
+                0xffffffff80001446                arch_reboot
+ .text.ptr_ok   0xffffffff80001498       0x36 build/debug/obj/kernel/core/bootinfo.o
+ .text.convert_memmap_type
+                0xffffffff800014ce       0x89 build/debug/obj/kernel/core/bootinfo.o
+ .text.read_framebuffer
+                0xffffffff80001557      0x1a9 build/debug/obj/kernel/core/bootinfo.o
+ .text.check_base_revision
+                0xffffffff80001700       0x9e build/debug/obj/kernel/core/bootinfo.o
+ .text.read_hhdm
+                0xffffffff8000179e       0x7e build/debug/obj/kernel/core/bootinfo.o
+ .text.read_memmap
+                0xffffffff8000181c      0x288 build/debug/obj/kernel/core/bootinfo.o
+ *fill*         0xffffffff80001aa4       0x1c 
+ .text.copy_string
+                0xffffffff80001ac0       0x7d build/debug/obj/kernel/core/bootinfo.o
+ .text.read_optional
+                0xffffffff80001b3d      0x22f build/debug/obj/kernel/core/bootinfo.o
+ .text.bootinfo
+                0xffffffff80001d6c        0x8 build/debug/obj/kernel/core/bootinfo.o
+                0xffffffff80001d6c                bootinfo
+ .text.firmware_type_name
+                0xffffffff80001d74       0x2f build/debug/obj/kernel/core/bootinfo.o
+                0xffffffff80001d74                firmware_type_name
+ .text.bootinfo_init
+                0xffffffff80001da3       0x43 build/debug/obj/kernel/core/bootinfo.o
+                0xffffffff80001da3                bootinfo_init
+ .text.ticks_to_us
+                0xffffffff80001de6       0x2e build/debug/obj/kernel/core/clock.o
+                0xffffffff80001de6                ticks_to_us
+ .text.clock_init
+                0xffffffff80001e14        0xf build/debug/obj/kernel/core/clock.o
+                0xffffffff80001e14                clock_init
+ .text.clock_calibrated
+                0xffffffff80001e23        0xc build/debug/obj/kernel/core/clock.o
+                0xffffffff80001e23                clock_calibrated
+ .text.clock_frequency_hz
+                0xffffffff80001e2f        0x8 build/debug/obj/kernel/core/clock.o
+                0xffffffff80001e2f                clock_frequency_hz
+ .text.clock_ticks
+                0xffffffff80001e37        0xc build/debug/obj/kernel/core/clock.o
+                0xffffffff80001e37                clock_ticks
+ .text.clock_entry_ticks
+                0xffffffff80001e43        0x8 build/debug/obj/kernel/core/clock.o
+                0xffffffff80001e43                clock_entry_ticks
+ .text.clock_ticks_to_us
+                0xffffffff80001e4b       0x32 build/debug/obj/kernel/core/clock.o
+                0xffffffff80001e4b                clock_ticks_to_us
+ .text.console_putc
+                0xffffffff80001e7d       0x21 build/debug/obj/kernel/core/console.o
+                0xffffffff80001e7d                console_putc
+ .text.console_write
+                0xffffffff80001e9e       0x22 build/debug/obj/kernel/core/console.o
+                0xffffffff80001e9e                console_write
+ .text.batch_flush
+                0xffffffff80001ec0       0x2f build/debug/obj/kernel/core/console.o
+ .text.batch_emit
+                0xffffffff80001eef       0x2d build/debug/obj/kernel/core/console.o
+ .text.console_puts
+                0xffffffff80001f1c       0x22 build/debug/obj/kernel/core/console.o
+                0xffffffff80001f1c                console_puts
+ .text.kvprintf
+                0xffffffff80001f3e       0x58 build/debug/obj/kernel/core/console.o
+                0xffffffff80001f3e                kvprintf
+ .text.kprintf  0xffffffff80001f96       0x3e build/debug/obj/kernel/core/console.o
+                0xffffffff80001f96                kprintf
+ .text.console_set_color
+                0xffffffff80001fd4       0x10 build/debug/obj/kernel/core/console.o
+                0xffffffff80001fd4                console_set_color
+ .text.console_reset_color
+                0xffffffff80001fe4       0x15 build/debug/obj/kernel/core/console.o
+                0xffffffff80001fe4                console_reset_color
+ .text.console_clear
+                0xffffffff80001ff9       0x1c build/debug/obj/kernel/core/console.o
+                0xffffffff80001ff9                console_clear
+ .text.console_set_cursor_visible
+                0xffffffff80002015        0xf build/debug/obj/kernel/core/console.o
+                0xffffffff80002015                console_set_cursor_visible
+ .text.console_poll_char
+                0xffffffff80002024       0x16 build/debug/obj/kernel/core/console.o
+                0xffffffff80002024                console_poll_char
+ .text.is_space
+                0xffffffff8000203a       0x11 build/debug/obj/kernel/core/line_editor.o
+ .text.le_reset
+                0xffffffff8000204b       0x2d build/debug/obj/kernel/core/line_editor.o
+                0xffffffff8000204b                le_reset
+ .text.le_feed  0xffffffff80002078      0x1a4 build/debug/obj/kernel/core/line_editor.o
+                0xffffffff80002078                le_feed
+ .text.le_tokenize
+                0xffffffff8000221c       0xa9 build/debug/obj/kernel/core/line_editor.o
+                0xffffffff8000221c                le_tokenize
+ .text.level_label
+                0xffffffff800022c5       0x2e build/debug/obj/kernel/core/log.o
+ .text.level_color
+                0xffffffff800022f3       0x39 build/debug/obj/kernel/core/log.o
+ .text.early_store
+                0xffffffff8000232c       0x71 build/debug/obj/kernel/core/log.o
+ .text.screen_line
+                0xffffffff8000239d       0xa5 build/debug/obj/kernel/core/log.o
+ .text.klog     0xffffffff80002442      0x10f build/debug/obj/kernel/core/log.o
+                0xffffffff80002442                klog
+ *fill*         0xffffffff80002551        0xf 
+ .text.log_attach_screen
+                0xffffffff80002560       0xc5 build/debug/obj/kernel/core/log.o
+                0xffffffff80002560                log_attach_screen
+ .text.init_cpu
+                0xffffffff80002625      0x100 build/debug/obj/kernel/core/main.o
+ .text.init_clock
+                0xffffffff80002725       0x83 build/debug/obj/kernel/core/main.o
+ .text.report_memory
+                0xffffffff800027a8       0x54 build/debug/obj/kernel/core/main.o
+ .text.init_display
+                0xffffffff800027fc       0xd3 build/debug/obj/kernel/core/main.o
+ .text.init_input
+                0xffffffff800028cf       0x3d build/debug/obj/kernel/core/main.o
+ .text.report_timing
+                0xffffffff8000290c       0xa4 build/debug/obj/kernel/core/main.o
+ .text.kernel_main
+                0xffffffff800029b0      0x14b build/debug/obj/kernel/core/main.o
+                0xffffffff800029b0                kernel_main
+ .text.memmap_type_name
+                0xffffffff80002afb       0x9a build/debug/obj/kernel/core/memmap.o
+                0xffffffff80002afb                memmap_type_name
+ .text.memmap_analyze
+                0xffffffff80002b95      0x163 build/debug/obj/kernel/core/memmap.o
+                0xffffffff80002b95                memmap_analyze
+ .text.screen_emit
+                0xffffffff80002cf8        0xf build/debug/obj/kernel/core/panic.o
+ .text.serial_emit
+                0xffffffff80002d07        0xf build/debug/obj/kernel/core/panic.o
+ .text.line_number
+                0xffffffff80002d16       0x16 build/debug/obj/kernel/core/panic.o
+ .text.serial_str
+                0xffffffff80002d2c       0x23 build/debug/obj/kernel/core/panic.o
+ .text.screen_str
+                0xffffffff80002d4f       0x23 build/debug/obj/kernel/core/panic.o
+ .text.panic_at
+                0xffffffff80002d72      0x1c0 build/debug/obj/kernel/core/panic.o
+                0xffffffff80002d72                panic_at
+ .text.kernel_layout
+                0xffffffff80002f32       0x5d build/debug/obj/kernel/core/shell.o
+ .text.prompt   0xffffffff80002f8f       0x2d build/debug/obj/kernel/core/shell.o
+ .text.heading  0xffffffff80002fbc       0x33 build/debug/obj/kernel/core/shell.o
+ .text.cmd_clear
+                0xffffffff80002fef        0xb build/debug/obj/kernel/core/shell.o
+ .text.field    0xffffffff80002ffa       0x35 build/debug/obj/kernel/core/shell.o
+ .text.print_ms
+                0xffffffff8000302f       0x4c build/debug/obj/kernel/core/shell.o
+ .text.cmd_help
+                0xffffffff8000307b       0x95 build/debug/obj/kernel/core/shell.o
+ .text.execute  0xffffffff80003110       0xe5 build/debug/obj/kernel/core/shell.o
+ .text.cmd_panic
+                0xffffffff800031f5       0x79 build/debug/obj/kernel/core/shell.o
+ .text.cmd_reboot
+                0xffffffff8000326e       0x15 build/debug/obj/kernel/core/shell.o
+ .text.cmd_version
+                0xffffffff80003283       0xb4 build/debug/obj/kernel/core/shell.o
+ .text.print_bytes
+                0xffffffff80003337       0x2b build/debug/obj/kernel/core/shell.o
+ *fill*         0xffffffff80003362       0x1e 
+ .text.cmd_meminfo
+                0xffffffff80003380      0x1ec build/debug/obj/kernel/core/shell.o
+ .text.print_cpu
+                0xffffffff8000356c      0x15f build/debug/obj/kernel/core/shell.o
+ .text.cmd_info
+                0xffffffff800036cb      0x40d build/debug/obj/kernel/core/shell.o
+ .text.shell_run
+                0xffffffff80003ad8      0x14a build/debug/obj/kernel/core/shell.o
+                0xffffffff80003ad8                shell_run
+ .text.pixel    0xffffffff80003c22       0x26 build/debug/obj/kernel/core/splash.o
+ .text.draw_text
+                0xffffffff80003c48       0x8f build/debug/obj/kernel/core/splash.o
+ .text.splash_draw
+                0xffffffff80003cd7      0x16e build/debug/obj/kernel/core/splash.o
+                0xffffffff80003cd7                splash_draw
+ .text.cursor_draw
+                0xffffffff80003e45       0x72 build/debug/obj/kernel/drivers/fbcon.o
+ .text.draw_cell
+                0xffffffff80003eb7       0x95 build/debug/obj/kernel/drivers/fbcon.o
+ .text.cursor_erase
+                0xffffffff80003f4c       0x28 build/debug/obj/kernel/drivers/fbcon.o
+ .text.scroll   0xffffffff80003f74      0x12e build/debug/obj/kernel/drivers/fbcon.o
+ .text.newline  0xffffffff800040a2       0x2d build/debug/obj/kernel/drivers/fbcon.o
+ .text.put_raw  0xffffffff800040cf       0xde build/debug/obj/kernel/drivers/fbcon.o
+ .text.fbcon_active
+                0xffffffff800041ad        0x8 build/debug/obj/kernel/drivers/fbcon.o
+                0xffffffff800041ad                fbcon_active
+ .text.fbcon_cols
+                0xffffffff800041b5       0x16 build/debug/obj/kernel/drivers/fbcon.o
+                0xffffffff800041b5                fbcon_cols
+ .text.fbcon_rows
+                0xffffffff800041cb       0x16 build/debug/obj/kernel/drivers/fbcon.o
+                0xffffffff800041cb                fbcon_rows
+ *fill*         0xffffffff800041e1       0x1f 
+ .text.fbcon_clear
+                0xffffffff80004200       0xfe build/debug/obj/kernel/drivers/fbcon.o
+                0xffffffff80004200                fbcon_clear
+ .text.fbcon_init
+                0xffffffff800042fe      0x135 build/debug/obj/kernel/drivers/fbcon.o
+                0xffffffff800042fe                fbcon_init
+ .text.fbcon_putc
+                0xffffffff80004433       0x2d build/debug/obj/kernel/drivers/fbcon.o
+                0xffffffff80004433                fbcon_putc
+ .text.fbcon_write
+                0xffffffff80004460       0x4d build/debug/obj/kernel/drivers/fbcon.o
+                0xffffffff80004460                fbcon_write
+ .text.fbcon_set_color
+                0xffffffff800044ad       0x20 build/debug/obj/kernel/drivers/fbcon.o
+                0xffffffff800044ad                fbcon_set_color
+ .text.fbcon_set_cursor_visible
+                0xffffffff800044cd       0x32 build/debug/obj/kernel/drivers/fbcon.o
+                0xffffffff800044cd                fbcon_set_cursor_visible
+ .text.channel_ok
+                0xffffffff800044ff       0x2d build/debug/obj/kernel/drivers/framebuffer.o
+ .text.scale_channel
+                0xffffffff8000452c       0x18 build/debug/obj/kernel/drivers/framebuffer.o
+ .text.fb_status_str
+                0xffffffff80004544       0x45 build/debug/obj/kernel/drivers/framebuffer.o
+                0xffffffff80004544                fb_status_str
+ .text.fb_init  0xffffffff80004589      0x173 build/debug/obj/kernel/drivers/framebuffer.o
+                0xffffffff80004589                fb_init
+ .text.fb_pack_rgb
+                0xffffffff800046fc       0x5b build/debug/obj/kernel/drivers/framebuffer.o
+                0xffffffff800046fc                fb_pack_rgb
+ *fill*         0xffffffff80004757        0x9 
+ .text.fb_fill_rect
+                0xffffffff80004760       0x7f build/debug/obj/kernel/drivers/framebuffer.o
+                0xffffffff80004760                fb_fill_rect
+ *fill*         0xffffffff800047df        0x1 
+ .text.fb_draw_glyph
+                0xffffffff800047e0      0x159 build/debug/obj/kernel/drivers/framebuffer.o
+                0xffffffff800047e0                fb_draw_glyph
+ .text.is_letter
+                0xffffffff80004939       0x15 build/debug/obj/kernel/drivers/kbd_set1.o
+ .text.kbd_set1_reset
+                0xffffffff8000494e        0xe build/debug/obj/kernel/drivers/kbd_set1.o
+                0xffffffff8000494e                kbd_set1_reset
+ .text.kbd_set1_feed
+                0xffffffff8000495c      0x217 build/debug/obj/kernel/drivers/kbd_set1.o
+                0xffffffff8000495c                kbd_set1_feed
+ .text.ps2kbd_init
+                0xffffffff80004b73       0x49 build/debug/obj/kernel/drivers/ps2kbd.o
+                0xffffffff80004b73                ps2kbd_init
+ .text.ps2kbd_present
+                0xffffffff80004bbc        0x8 build/debug/obj/kernel/drivers/ps2kbd.o
+                0xffffffff80004bbc                ps2kbd_present
+ .text.ps2kbd_poll
+                0xffffffff80004bc4       0x3f build/debug/obj/kernel/drivers/ps2kbd.o
+                0xffffffff80004bc4                ps2kbd_poll
+ .text.tx_byte  0xffffffff80004c03       0x28 build/debug/obj/kernel/drivers/serial.o
+ .text.serial_init
+                0xffffffff80004c2b       0xc8 build/debug/obj/kernel/drivers/serial.o
+                0xffffffff80004c2b                serial_init
+ .text.serial_present
+                0xffffffff80004cf3        0x8 build/debug/obj/kernel/drivers/serial.o
+                0xffffffff80004cf3                serial_present
+ .text.serial_putc
+                0xffffffff80004cfb       0x35 build/debug/obj/kernel/drivers/serial.o
+                0xffffffff80004cfb                serial_putc
+ .text.serial_write
+                0xffffffff80004d30       0x39 build/debug/obj/kernel/drivers/serial.o
+                0xffffffff80004d30                serial_write
+ .text.serial_try_getc
+                0xffffffff80004d69       0x29 build/debug/obj/kernel/drivers/serial.o
+                0xffffffff80004d69                serial_try_getc
+ .text.put      0xffffffff80004d92       0x28 build/debug/obj/kernel/lib/format.o
+ .text.pad      0xffffffff80004dba       0x35 build/debug/obj/kernel/lib/format.o
+ .text.emit_str
+                0xffffffff80004def       0x8e build/debug/obj/kernel/lib/format.o
+ *fill*         0xffffffff80004e7d        0x3 
+ .text.emit_uint
+                0xffffffff80004e80      0x170 build/debug/obj/kernel/lib/format.o
+ .text.fetch_unsigned
+                0xffffffff80004ff0       0xf0 build/debug/obj/kernel/lib/format.o
+ .text.fetch_signed
+                0xffffffff800050e0       0xf3 build/debug/obj/kernel/lib/format.o
+ .text.buf_emit
+                0xffffffff800051d3       0x29 build/debug/obj/kernel/lib/format.o
+ *fill*         0xffffffff800051fc        0x4 
+ .text.kvformat
+                0xffffffff80005200      0x4cb build/debug/obj/kernel/lib/format.o
+                0xffffffff80005200                kvformat
+ .text.kvsnprintf
+                0xffffffff800056cb       0x52 build/debug/obj/kernel/lib/format.o
+                0xffffffff800056cb                kvsnprintf
+ .text.ksnprintf
+                0xffffffff8000571d       0x36 build/debug/obj/kernel/lib/format.o
+                0xffffffff8000571d                ksnprintf
+ *fill*         0xffffffff80005753        0xd 
+ .text.memcpy   0xffffffff80005760       0x3a build/debug/obj/kernel/lib/string.o
+                0xffffffff80005760                memcpy
+ *fill*         0xffffffff8000579a        0x6 
+ .text.memmove  0xffffffff800057a0       0x9b build/debug/obj/kernel/lib/string.o
+                0xffffffff800057a0                memmove
+ *fill*         0xffffffff8000583b        0x5 
+ .text.memset   0xffffffff80005840       0x34 build/debug/obj/kernel/lib/string.o
+                0xffffffff80005840                memset
+ *fill*         0xffffffff80005874        0xc 
+ .text.strlen   0xffffffff80005880       0x1b build/debug/obj/kernel/lib/string.o
+                0xffffffff80005880                strlen
+ *fill*         0xffffffff8000589b        0x5 
+ .text.strnlen  0xffffffff800058a0       0x20 build/debug/obj/kernel/lib/string.o
+                0xffffffff800058a0                strnlen
+ .text.strcmp   0xffffffff800058c0       0x3c build/debug/obj/kernel/lib/string.o
+                0xffffffff800058c0                strcmp
+ .text.format_bytes
+                0xffffffff800058fc       0xc6 build/debug/obj/kernel/lib/units.o
+                0xffffffff800058fc                format_bytes
+ .text.unix_to_utc
+                0xffffffff800059c2      0x231 build/debug/obj/kernel/lib/units.o
+                0xffffffff800059c2                unix_to_utc
+                0xffffffff80005bf3                __text_end = .
+
+.iplt           0xffffffff80005bf3        0x0
+ .iplt          0xffffffff80005bf3        0x0 build/debug/obj/kernel/arch/x86_64/cpu.o
+                0xffffffff80006000                . = ALIGN (CONSTANT (MAXPAGESIZE))
+
+.rodata         0xffffffff80006000     0x1b10
+                0xffffffff80006000                __rodata_start = .
+ *(.rodata .rodata.*)
+ .rodata.read_framebuffer.str1.8
+                0xffffffff80006000      0xc13 build/debug/obj/kernel/core/bootinfo.o
+                                         0xcf (size before relaxing)
+ .rodata.check_base_revision.str1.8
+                0xffffffff80006c13        0x0 build/debug/obj/kernel/core/bootinfo.o
+                                         0xa3 (size before relaxing)
+ .rodata.check_base_revision.str1.1
+                0xffffffff80006c13      0x6bd build/debug/obj/kernel/core/bootinfo.o
+                                         0x17 (size before relaxing)
+ .rodata.read_hhdm.str1.8
+                0xffffffff800072d0        0x0 build/debug/obj/kernel/core/bootinfo.o
+                                         0x2b (size before relaxing)
+ .rodata.read_hhdm.str1.1
+                0xffffffff800072d0        0x0 build/debug/obj/kernel/core/bootinfo.o
+                                         0x17 (size before relaxing)
+ .rodata.read_memmap.str1.8
+                0xffffffff800072d0        0x0 build/debug/obj/kernel/core/bootinfo.o
+                                        0x1ee (size before relaxing)
+ .rodata.read_optional.str1.8
+                0xffffffff800072d0        0x0 build/debug/obj/kernel/core/bootinfo.o
+                                         0x9b (size before relaxing)
+ .rodata.firmware_type_name.str1.1
+                0xffffffff800072d0        0x0 build/debug/obj/kernel/core/bootinfo.o
+                                         0x29 (size before relaxing)
+ .rodata.bootinfo_init.str1.8
+                0xffffffff800072d0        0x0 build/debug/obj/kernel/core/bootinfo.o
+                                         0x38 (size before relaxing)
+ .rodata.ansi_clear.0
+                0xffffffff800072d0        0x8 build/debug/obj/kernel/core/console.o
+ .rodata.level_label.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/log.o
+                                         0x1b (size before relaxing)
+ .rodata.screen_line.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/log.o
+                                          0x9 (size before relaxing)
+ .rodata.klog.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/log.o
+                                          0x4 (size before relaxing)
+ .rodata.log_attach_screen.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/log.o
+                                         0x43 (size before relaxing)
+ .rodata.init_cpu.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/main.o
+                                         0x3f (size before relaxing)
+ .rodata.init_cpu.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/main.o
+                                         0xb7 (size before relaxing)
+ .rodata.init_clock.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/main.o
+                                         0x65 (size before relaxing)
+ .rodata.report_memory.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/main.o
+                                         0x23 (size before relaxing)
+ .rodata.init_display.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/main.o
+                                        0x103 (size before relaxing)
+ .rodata.init_input.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/main.o
+                                         0x68 (size before relaxing)
+ .rodata.report_timing.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/main.o
+                                         0x93 (size before relaxing)
+ .rodata.kernel_main.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/main.o
+                                         0x8a (size before relaxing)
+ .rodata.kernel_main.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/main.o
+                                         0x9e (size before relaxing)
+ .rodata.memmap_type_name.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/memmap.o
+                                         0x85 (size before relaxing)
+ .rodata.line_number.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/panic.o
+                                          0x3 (size before relaxing)
+ .rodata.panic_at.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/panic.o
+                                         0x47 (size before relaxing)
+ .rodata.panic_at.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/panic.o
+                                         0x6d (size before relaxing)
+ .rodata.prompt.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                          0x9 (size before relaxing)
+ .rodata.field.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                          0x8 (size before relaxing)
+ .rodata.print_ms.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                          0xf (size before relaxing)
+ .rodata.cmd_help.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0x15 (size before relaxing)
+ .rodata.cmd_help.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0x48 (size before relaxing)
+ .rodata.execute.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0x4c (size before relaxing)
+ .rodata.cmd_panic.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0x17 (size before relaxing)
+ .rodata.cmd_panic.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0x24 (size before relaxing)
+ .rodata.cmd_reboot.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                          0xe (size before relaxing)
+ .rodata.cmd_version.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0x90 (size before relaxing)
+ .rodata.cmd_meminfo.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0x81 (size before relaxing)
+ .rodata.cmd_meminfo.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0xaf (size before relaxing)
+ .rodata.print_cpu.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0x5b (size before relaxing)
+ .rodata.print_cpu.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0x55 (size before relaxing)
+ .rodata.cmd_info.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                        0x154 (size before relaxing)
+ .rodata.cmd_info.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                        0x100 (size before relaxing)
+ .rodata.shell_run.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0x25 (size before relaxing)
+ .rodata.shell_run.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                          0x8 (size before relaxing)
+ .rodata.str1.1
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0xb3 (size before relaxing)
+ .rodata.str1.8
+                0xffffffff800072d8        0x0 build/debug/obj/kernel/core/shell.o
+                                         0x55 (size before relaxing)
+ *fill*         0xffffffff800072d8        0x8 
+ .rodata.commands
+                0xffffffff800072e0       0xe0 build/debug/obj/kernel/core/shell.o
+ .rodata.splash_draw.str1.1
+                0xffffffff800073c0        0x0 build/debug/obj/kernel/core/splash.o
+                                         0x1f (size before relaxing)
+ .rodata.tag.0  0xffffffff800073c0       0x16 build/debug/obj/kernel/core/splash.o
+ *fill*         0xffffffff800073d6        0xa 
+ .rodata.theme_palette
+                0xffffffff800073e0       0x1b build/debug/obj/kernel/core/splash.o
+ *fill*         0xffffffff800073fb        0x5 
+ .rodata.theme_palette
+                0xffffffff80007400       0x1b build/debug/obj/kernel/drivers/fbcon.o
+ .rodata.fb_status_str.str1.1
+                0xffffffff8000741b        0x0 build/debug/obj/kernel/drivers/framebuffer.o
+                                         0x53 (size before relaxing)
+ .rodata.fb_status_str.str1.8
+                0xffffffff8000741b        0x0 build/debug/obj/kernel/drivers/framebuffer.o
+                                         0x2b (size before relaxing)
+ *fill*         0xffffffff8000741b        0x5 
+ .rodata.shift_map
+                0xffffffff80007420       0x3a build/debug/obj/kernel/drivers/kbd_set1.o
+ *fill*         0xffffffff8000745a        0x6 
+ .rodata.normal_map
+                0xffffffff80007460       0x3a build/debug/obj/kernel/drivers/kbd_set1.o
+ *fill*         0xffffffff8000749a        0x6 
+ .rodata.font8x16_glyphs
+                0xffffffff800074a0      0x5f0 build/debug/obj/kernel/lib/font8x16.o
+                0xffffffff800074a0                font8x16_glyphs
+ .rodata.kvformat.str1.1
+                0xffffffff80007a90        0x0 build/debug/obj/kernel/lib/format.o
+                                          0xa (size before relaxing)
+ .rodata.lower_digits.0
+                0xffffffff80007a90       0x11 build/debug/obj/kernel/lib/format.o
+ *fill*         0xffffffff80007aa1        0xf 
+ .rodata.upper_digits.1
+                0xffffffff80007ab0       0x11 build/debug/obj/kernel/lib/format.o
+ .rodata.format_bytes.str1.1
+                0xffffffff80007ac1        0x0 build/debug/obj/kernel/lib/units.o
+                                         0x14 (size before relaxing)
+ .rodata.str1.1
+                0xffffffff80007ac1        0x0 build/debug/obj/kernel/lib/units.o
+                                         0x18 (size before relaxing)
+ *fill*         0xffffffff80007ac1       0x1f 
+ .rodata.units.0
+                0xffffffff80007ae0       0x30 build/debug/obj/kernel/lib/units.o
+                0xffffffff80007b10                __rodata_end = .
+
+.rela.dyn       0xffffffff80007b10        0x0
+ .rela.got      0xffffffff80007b10        0x0 build/debug/obj/kernel/arch/x86_64/cpu.o
+ .rela.iplt     0xffffffff80007b10        0x0 build/debug/obj/kernel/arch/x86_64/cpu.o
+ .rela.text.kernel_layout
+                0xffffffff80007b10        0x0 build/debug/obj/kernel/arch/x86_64/cpu.o
+                0xffffffff80008000                . = ALIGN (CONSTANT (MAXPAGESIZE))
+
+.data           0xffffffff80008000        0x0
+                0xffffffff80008000                __data_start = .
+ *(.data .data.*)
+                0xffffffff80008000                __data_end = .
+
+.got            0xffffffff80008000        0x0
+ .got           0xffffffff80008000        0x0 build/debug/obj/kernel/arch/x86_64/cpu.o
+
+.got.plt        0xffffffff80008000        0x0
+ .got.plt       0xffffffff80008000        0x0 build/debug/obj/kernel/arch/x86_64/cpu.o
+
+.igot.plt       0xffffffff80008000        0x0
+ .igot.plt      0xffffffff80008000        0x0 build/debug/obj/kernel/arch/x86_64/cpu.o
+
+.bss            0xffffffff80008000     0xfe51
+                0xffffffff80008000                __bss_start = .
+ *(.bss .bss.*)
+ .bss.info      0xffffffff80008000     0x3170 build/debug/obj/kernel/core/bootinfo.o
+ .bss.frequency
+                0xffffffff8000b170        0x8 build/debug/obj/kernel/core/clock.o
+ .bss.entry     0xffffffff8000b178        0x8 build/debug/obj/kernel/core/clock.o
+ .bss.screen_attached
+                0xffffffff8000b180        0x1 build/debug/obj/kernel/core/log.o
+ .bss.early_overflow
+                0xffffffff8000b181        0x1 build/debug/obj/kernel/core/log.o
+ *fill*         0xffffffff8000b182        0x6 
+ .bss.early_len
+                0xffffffff8000b188        0x8 build/debug/obj/kernel/core/log.o
+ *fill*         0xffffffff8000b190       0x10 
+ .bss.early_log
+                0xffffffff8000b1a0     0x1000 build/debug/obj/kernel/core/log.o
+ .bss.primary_fb
+                0xffffffff8000c1a0       0x20 build/debug/obj/kernel/core/main.o
+ .bss.panicking
+                0xffffffff8000c1c0        0x1 build/debug/obj/kernel/core/panic.o
+ *fill*         0xffffffff8000c1c1       0x1f 
+ .bss.le.0      0xffffffff8000c1e0       0x90 build/debug/obj/kernel/core/shell.o
+ *fill*         0xffffffff8000c270       0x10 
+ .bss.grid      0xffffffff8000c280     0xbb80 build/debug/obj/kernel/drivers/fbcon.o
+ .bss.con       0xffffffff80017e00       0x48 build/debug/obj/kernel/drivers/fbcon.o
+ .bss.present   0xffffffff80017e48        0x1 build/debug/obj/kernel/drivers/ps2kbd.o
+ .bss.state     0xffffffff80017e49        0x7 build/debug/obj/kernel/drivers/ps2kbd.o
+ .bss.uart_ok   0xffffffff80017e50        0x1 build/debug/obj/kernel/drivers/serial.o
+ *(COMMON)
+                0xffffffff80017e51                __bss_end = .
+                0xffffffff80017e51                __kernel_end = .
+
+/DISCARD/
+ *(.eh_frame*)
+ *(.note .note.*)
+ *(.comment)
+LOAD build/debug/obj/kernel/arch/x86_64/cpu.o
+LOAD build/debug/obj/kernel/arch/x86_64/entry.o
+LOAD build/debug/obj/kernel/arch/x86_64/reset.o
+LOAD build/debug/obj/kernel/core/bootinfo.o
+LOAD build/debug/obj/kernel/core/clock.o
+LOAD build/debug/obj/kernel/core/console.o
+LOAD build/debug/obj/kernel/core/line_editor.o
+LOAD build/debug/obj/kernel/core/log.o
+LOAD build/debug/obj/kernel/core/main.o
+LOAD build/debug/obj/kernel/core/memmap.o
+LOAD build/debug/obj/kernel/core/panic.o
+LOAD build/debug/obj/kernel/core/shell.o
+LOAD build/debug/obj/kernel/core/splash.o
+LOAD build/debug/obj/kernel/drivers/fbcon.o
+LOAD build/debug/obj/kernel/drivers/framebuffer.o
+LOAD build/debug/obj/kernel/drivers/kbd_set1.o
+LOAD build/debug/obj/kernel/drivers/ps2kbd.o
+LOAD build/debug/obj/kernel/drivers/serial.o
+LOAD build/debug/obj/kernel/lib/font8x16.o
+LOAD build/debug/obj/kernel/lib/format.o
+LOAD build/debug/obj/kernel/lib/string.o
+LOAD build/debug/obj/kernel/lib/units.o
+LOAD /root/opt/xenon-cross/lib/gcc/x86_64-elf/15.3.0/no-red-zone/libgcc.a
+OUTPUT(build/debug/xenon.elf elf64-x86-64)
+
+.debug_info     0x0000000000000000     0xafa9
+ .debug_info    0x0000000000000000      0x77c build/debug/obj/kernel/arch/x86_64/cpu.o
+ .debug_info    0x000000000000077c      0x137 build/debug/obj/kernel/arch/x86_64/entry.o
+ .debug_info    0x00000000000008b3      0x42f build/debug/obj/kernel/arch/x86_64/reset.o
+ .debug_info    0x0000000000000ce2     0x16f7 build/debug/obj/kernel/core/bootinfo.o
+ .debug_info    0x00000000000023d9      0x287 build/debug/obj/kernel/core/clock.o
+ .debug_info    0x0000000000002660      0x76e build/debug/obj/kernel/core/console.o
+ .debug_info    0x0000000000002dce      0x300 build/debug/obj/kernel/core/line_editor.o
+ .debug_info    0x00000000000030ce      0x809 build/debug/obj/kernel/core/log.o
+ .debug_info    0x00000000000038d7     0x1042 build/debug/obj/kernel/core/main.o
+ .debug_info    0x0000000000004919      0x33f build/debug/obj/kernel/core/memmap.o
+ .debug_info    0x0000000000004c58      0x87f build/debug/obj/kernel/core/panic.o
+ .debug_info    0x00000000000054d7     0x213c build/debug/obj/kernel/core/shell.o
+ .debug_info    0x0000000000007613      0x671 build/debug/obj/kernel/core/splash.o
+ .debug_info    0x0000000000007c84      0xb1c build/debug/obj/kernel/drivers/fbcon.o
+ .debug_info    0x00000000000087a0      0x75c build/debug/obj/kernel/drivers/framebuffer.o
+ .debug_info    0x0000000000008efc      0x24d build/debug/obj/kernel/drivers/kbd_set1.o
+ .debug_info    0x0000000000009149      0x36b build/debug/obj/kernel/drivers/ps2kbd.o
+ .debug_info    0x00000000000094b4      0x6ed build/debug/obj/kernel/drivers/serial.o
+ .debug_info    0x0000000000009ba1       0xa0 build/debug/obj/kernel/lib/font8x16.o
+ .debug_info    0x0000000000009c41      0xc0a build/debug/obj/kernel/lib/format.o
+ .debug_info    0x000000000000a84b      0x3df build/debug/obj/kernel/lib/string.o
+ .debug_info    0x000000000000ac2a      0x37f build/debug/obj/kernel/lib/units.o
+
+.debug_abbrev   0x0000000000000000     0x2ade
+ .debug_abbrev  0x0000000000000000      0x29b build/debug/obj/kernel/arch/x86_64/cpu.o
+ .debug_abbrev  0x000000000000029b       0xdd build/debug/obj/kernel/arch/x86_64/entry.o
+ .debug_abbrev  0x0000000000000378      0x1bb build/debug/obj/kernel/arch/x86_64/reset.o
+ .debug_abbrev  0x0000000000000533      0x314 build/debug/obj/kernel/core/bootinfo.o
+ .debug_abbrev  0x0000000000000847      0x178 build/debug/obj/kernel/core/clock.o
+ .debug_abbrev  0x00000000000009bf      0x240 build/debug/obj/kernel/core/console.o
+ .debug_abbrev  0x0000000000000bff      0x1a0 build/debug/obj/kernel/core/line_editor.o
+ .debug_abbrev  0x0000000000000d9f      0x26a build/debug/obj/kernel/core/log.o
+ .debug_abbrev  0x0000000000001009      0x265 build/debug/obj/kernel/core/main.o
+ .debug_abbrev  0x000000000000126e      0x16d build/debug/obj/kernel/core/memmap.o
+ .debug_abbrev  0x00000000000013db      0x246 build/debug/obj/kernel/core/panic.o
+ .debug_abbrev  0x0000000000001621      0x34b build/debug/obj/kernel/core/shell.o
+ .debug_abbrev  0x000000000000196c      0x215 build/debug/obj/kernel/core/splash.o
+ .debug_abbrev  0x0000000000001b81      0x2d2 build/debug/obj/kernel/drivers/fbcon.o
+ .debug_abbrev  0x0000000000001e53      0x203 build/debug/obj/kernel/drivers/framebuffer.o
+ .debug_abbrev  0x0000000000002056      0x14e build/debug/obj/kernel/drivers/kbd_set1.o
+ .debug_abbrev  0x00000000000021a4      0x19e build/debug/obj/kernel/drivers/ps2kbd.o
+ .debug_abbrev  0x0000000000002342      0x1f8 build/debug/obj/kernel/drivers/serial.o
+ .debug_abbrev  0x000000000000253a       0x6e build/debug/obj/kernel/lib/font8x16.o
+ .debug_abbrev  0x00000000000025a8      0x2dd build/debug/obj/kernel/lib/format.o
+ .debug_abbrev  0x0000000000002885       0xec build/debug/obj/kernel/lib/string.o
+ .debug_abbrev  0x0000000000002971      0x16d build/debug/obj/kernel/lib/units.o
+
+.debug_loclists
+                0x0000000000000000     0x38bb
+ .debug_loclists
+                0x0000000000000000      0x170 build/debug/obj/kernel/arch/x86_64/cpu.o
+ .debug_loclists
+                0x0000000000000170       0x39 build/debug/obj/kernel/arch/x86_64/entry.o
+ .debug_loclists
+                0x00000000000001a9      0x118 build/debug/obj/kernel/arch/x86_64/reset.o
+ .debug_loclists
+                0x00000000000002c1      0x307 build/debug/obj/kernel/core/bootinfo.o
+ .debug_loclists
+                0x00000000000005c8       0xe0 build/debug/obj/kernel/core/clock.o
+ .debug_loclists
+                0x00000000000006a8      0x1e2 build/debug/obj/kernel/core/console.o
+ .debug_loclists
+                0x000000000000088a      0x31d build/debug/obj/kernel/core/line_editor.o
+ .debug_loclists
+                0x0000000000000ba7      0x25d build/debug/obj/kernel/core/log.o
+ .debug_loclists
+                0x0000000000000e04      0x146 build/debug/obj/kernel/core/main.o
+ .debug_loclists
+                0x0000000000000f4a      0x1e4 build/debug/obj/kernel/core/memmap.o
+ .debug_loclists
+                0x000000000000112e      0x179 build/debug/obj/kernel/core/panic.o
+ .debug_loclists
+                0x00000000000012a7      0x3bb build/debug/obj/kernel/core/shell.o
+ .debug_loclists
+                0x0000000000001662      0x1f6 build/debug/obj/kernel/core/splash.o
+ .debug_loclists
+                0x0000000000001858      0x710 build/debug/obj/kernel/drivers/fbcon.o
+ .debug_loclists
+                0x0000000000001f68      0x4dd build/debug/obj/kernel/drivers/framebuffer.o
+ .debug_loclists
+                0x0000000000002445      0x294 build/debug/obj/kernel/drivers/kbd_set1.o
+ .debug_loclists
+                0x00000000000026d9       0xcf build/debug/obj/kernel/drivers/ps2kbd.o
+ .debug_loclists
+                0x00000000000027a8      0x311 build/debug/obj/kernel/drivers/serial.o
+ .debug_loclists
+                0x0000000000002ab9      0x7f3 build/debug/obj/kernel/lib/format.o
+ .debug_loclists
+                0x00000000000032ac      0x2d0 build/debug/obj/kernel/lib/string.o
+ .debug_loclists
+                0x000000000000357c      0x33f build/debug/obj/kernel/lib/units.o
+
+.debug_aranges  0x0000000000000000      0xb50
+ .debug_aranges
+                0x0000000000000000       0x70 build/debug/obj/kernel/arch/x86_64/cpu.o
+ .debug_aranges
+                0x0000000000000070       0x30 build/debug/obj/kernel/arch/x86_64/entry.o
+ .debug_aranges
+                0x00000000000000a0       0x50 build/debug/obj/kernel/arch/x86_64/reset.o
+ .debug_aranges
+                0x00000000000000f0       0xd0 build/debug/obj/kernel/core/bootinfo.o
+ .debug_aranges
+                0x00000000000001c0       0x90 build/debug/obj/kernel/core/clock.o
+ .debug_aranges
+                0x0000000000000250       0xe0 build/debug/obj/kernel/core/console.o
+ .debug_aranges
+                0x0000000000000330       0x60 build/debug/obj/kernel/core/line_editor.o
+ .debug_aranges
+                0x0000000000000390       0x80 build/debug/obj/kernel/core/log.o
+ .debug_aranges
+                0x0000000000000410       0x90 build/debug/obj/kernel/core/main.o
+ .debug_aranges
+                0x00000000000004a0       0x40 build/debug/obj/kernel/core/memmap.o
+ .debug_aranges
+                0x00000000000004e0       0x80 build/debug/obj/kernel/core/panic.o
+ .debug_aranges
+                0x0000000000000560      0x120 build/debug/obj/kernel/core/shell.o
+ .debug_aranges
+                0x0000000000000680       0x50 build/debug/obj/kernel/core/splash.o
+ .debug_aranges
+                0x00000000000006d0      0x110 build/debug/obj/kernel/drivers/fbcon.o
+ .debug_aranges
+                0x00000000000007e0       0x90 build/debug/obj/kernel/drivers/framebuffer.o
+ .debug_aranges
+                0x0000000000000870       0x50 build/debug/obj/kernel/drivers/kbd_set1.o
+ .debug_aranges
+                0x00000000000008c0       0x50 build/debug/obj/kernel/drivers/ps2kbd.o
+ .debug_aranges
+                0x0000000000000910       0x80 build/debug/obj/kernel/drivers/serial.o
+ .debug_aranges
+                0x0000000000000990       0x20 build/debug/obj/kernel/lib/font8x16.o
+ .debug_aranges
+                0x00000000000009b0       0xc0 build/debug/obj/kernel/lib/format.o
+ .debug_aranges
+                0x0000000000000a70       0xa0 build/debug/obj/kernel/lib/string.o
+ .debug_aranges
+                0x0000000000000b10       0x40 build/debug/obj/kernel/lib/units.o
+
+.debug_rnglists
+                0x0000000000000000      0x87b
+ .debug_rnglists
+                0x0000000000000000       0x53 build/debug/obj/kernel/arch/x86_64/cpu.o
+ .debug_rnglists
+                0x0000000000000053       0x17 build/debug/obj/kernel/arch/x86_64/entry.o
+ .debug_rnglists
+                0x000000000000006a       0x2b build/debug/obj/kernel/arch/x86_64/reset.o
+ .debug_rnglists
+                0x0000000000000095       0xba build/debug/obj/kernel/core/bootinfo.o
+ .debug_rnglists
+                0x000000000000014f       0x53 build/debug/obj/kernel/core/clock.o
+ .debug_rnglists
+                0x00000000000001a2       0x85 build/debug/obj/kernel/core/console.o
+ .debug_rnglists
+                0x0000000000000227       0x37 build/debug/obj/kernel/core/line_editor.o
+ .debug_rnglists
+                0x000000000000025e       0x5c build/debug/obj/kernel/core/log.o
+ .debug_rnglists
+                0x00000000000002ba       0x58 build/debug/obj/kernel/core/main.o
+ .debug_rnglists
+                0x0000000000000312       0x4d build/debug/obj/kernel/core/memmap.o
+ .debug_rnglists
+                0x000000000000035f       0x4a build/debug/obj/kernel/core/panic.o
+ .debug_rnglists
+                0x00000000000003a9       0xe5 build/debug/obj/kernel/core/shell.o
+ .debug_rnglists
+                0x000000000000048e       0x3d build/debug/obj/kernel/core/splash.o
+ .debug_rnglists
+                0x00000000000004cb       0xe8 build/debug/obj/kernel/drivers/fbcon.o
+ .debug_rnglists
+                0x00000000000005b3       0xb9 build/debug/obj/kernel/drivers/framebuffer.o
+ .debug_rnglists
+                0x000000000000066c       0x2c build/debug/obj/kernel/drivers/kbd_set1.o
+ .debug_rnglists
+                0x0000000000000698       0x2b build/debug/obj/kernel/drivers/ps2kbd.o
+ .debug_rnglists
+                0x00000000000006c3       0x5a build/debug/obj/kernel/drivers/serial.o
+ .debug_rnglists
+                0x000000000000071d       0xdd build/debug/obj/kernel/lib/format.o
+ .debug_rnglists
+                0x00000000000007fa       0x5e build/debug/obj/kernel/lib/string.o
+ .debug_rnglists
+                0x0000000000000858       0x23 build/debug/obj/kernel/lib/units.o
+
+.debug_line     0x0000000000000000     0x456b
+ .debug_line    0x0000000000000000      0x3a9 build/debug/obj/kernel/arch/x86_64/cpu.o
+ .debug_line    0x00000000000003a9       0x89 build/debug/obj/kernel/arch/x86_64/entry.o
+ .debug_line    0x0000000000000432      0x18c build/debug/obj/kernel/arch/x86_64/reset.o
+ .debug_line    0x00000000000005be      0x678 build/debug/obj/kernel/core/bootinfo.o
+ .debug_line    0x0000000000000c36      0x182 build/debug/obj/kernel/core/clock.o
+ .debug_line    0x0000000000000db8      0x261 build/debug/obj/kernel/core/console.o
+ .debug_line    0x0000000000001019      0x31a build/debug/obj/kernel/core/line_editor.o
+ .debug_line    0x0000000000001333      0x297 build/debug/obj/kernel/core/log.o
+ .debug_line    0x00000000000015ca      0x332 build/debug/obj/kernel/core/main.o
+ .debug_line    0x00000000000018fc      0x1e8 build/debug/obj/kernel/core/memmap.o
+ .debug_line    0x0000000000001ae4      0x1bc build/debug/obj/kernel/core/panic.o
+ .debug_line    0x0000000000001ca0      0x76f build/debug/obj/kernel/core/shell.o
+ .debug_line    0x000000000000240f      0x1c2 build/debug/obj/kernel/core/splash.o
+ .debug_line    0x00000000000025d1      0x697 build/debug/obj/kernel/drivers/fbcon.o
+ .debug_line    0x0000000000002c68      0x469 build/debug/obj/kernel/drivers/framebuffer.o
+ .debug_line    0x00000000000030d1      0x28f build/debug/obj/kernel/drivers/kbd_set1.o
+ .debug_line    0x0000000000003360      0x182 build/debug/obj/kernel/drivers/ps2kbd.o
+ .debug_line    0x00000000000034e2      0x362 build/debug/obj/kernel/drivers/serial.o
+ .debug_line    0x0000000000003844       0x4c build/debug/obj/kernel/lib/font8x16.o
+ .debug_line    0x0000000000003890      0x7bd build/debug/obj/kernel/lib/format.o
+ .debug_line    0x000000000000404d      0x2ed build/debug/obj/kernel/lib/string.o
+ .debug_line    0x000000000000433a      0x231 build/debug/obj/kernel/lib/units.o
+
+.debug_str      0x0000000000000000     0x16f4
+ .debug_str     0x0000000000000000     0x16f4 build/debug/obj/kernel/arch/x86_64/cpu.o
+                                        0x31b (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/arch/x86_64/entry.o
+                                        0x1c0 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/arch/x86_64/reset.o
+                                        0x200 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/core/bootinfo.o
+                                        0xb1a (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/core/clock.o
+                                        0x236 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/core/console.o
+                                        0x413 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/core/line_editor.o
+                                        0x245 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/core/log.o
+                                        0x3e1 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/core/main.o
+                                        0x832 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/core/memmap.o
+                                        0x36d (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/core/panic.o
+                                        0x3d9 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/core/shell.o
+                                        0xa68 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/core/splash.o
+                                        0x313 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/drivers/fbcon.o
+                                        0x42a (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/drivers/framebuffer.o
+                                        0x2ee (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/drivers/kbd_set1.o
+                                        0x20f (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/drivers/ps2kbd.o
+                                        0x22c (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/drivers/serial.o
+                                        0x220 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/lib/font8x16.o
+                                        0x188 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/lib/format.o
+                                        0x369 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/lib/string.o
+                                        0x202 (size before relaxing)
+ .debug_str     0x00000000000016f4        0x0 build/debug/obj/kernel/lib/units.o
+                                        0x22f (size before relaxing)
+
+.debug_line_str
+                0x0000000000000000      0x3d4
+ .debug_line_str
+                0x0000000000000000      0x3d4 build/debug/obj/kernel/arch/x86_64/cpu.o
+                                        0x114 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/arch/x86_64/entry.o
+                                        0x111 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/arch/x86_64/reset.o
+                                         0xf8 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/core/bootinfo.o
+                                        0x154 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/core/clock.o
+                                         0xe5 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/core/console.o
+                                        0x14a (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/core/line_editor.o
+                                         0xf9 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/core/log.o
+                                        0x139 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/core/main.o
+                                        0x192 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/core/memmap.o
+                                         0xf2 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/core/panic.o
+                                        0x15f (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/core/shell.o
+                                        0x1a8 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/core/splash.o
+                                        0x111 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/drivers/fbcon.o
+                                        0x11d (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/drivers/framebuffer.o
+                                        0x102 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/drivers/kbd_set1.o
+                                         0xf6 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/drivers/ps2kbd.o
+                                        0x115 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/drivers/serial.o
+                                         0xfc (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/lib/font8x16.o
+                                         0xe2 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/lib/format.o
+                                         0xfb (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/lib/string.o
+                                         0xc9 (size before relaxing)
+ .debug_line_str
+                0x00000000000003d4        0x0 build/debug/obj/kernel/lib/units.o
+                                         0xec (size before relaxing)
