@@ -71,6 +71,23 @@ struct cpu_info {
 /* Fill `info` from CPUID. Safe to call at any time after entry. */
 void arch_cpu_identify(struct cpu_info *info);
 
+/* Control-register state observed at entry (see arch_check_boot_state). */
+struct arch_boot_state {
+    bool long_mode;         /* EFER.LMA */
+    bool paging;            /* CR0.PG */
+    bool write_protect;     /* CR0.WP */
+    bool pae;               /* CR4.PAE */
+    bool nx_enabled;        /* EFER.NXE */
+    unsigned paging_levels; /* 4 or 5 (CR4.LA57) */
+};
+
+/*
+ * Read the CPU state the bootloader handed over and check it against the
+ * Limine x86-64 entry contract. Returns false (with `state` filled) if a
+ * guarantee the kernel relies on does not hold.
+ */
+bool arch_check_boot_state(const struct cpu_info *cpu, struct arch_boot_state *state);
+
 /* Mask interrupts and halt this CPU forever. */
 XN_NORETURN void arch_halt_forever(void);
 
