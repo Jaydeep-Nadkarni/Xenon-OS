@@ -20,8 +20,11 @@ PACKAGES=(
     curl ca-certificates git xz-utils
     # Image creation
     xorriso mtools
-    # Emulation and debugging
-    qemu-system-x86 ovmf gdb
+    # Emulation and debugging (qemu-system-gui provides the GTK display used
+    # through WSLg; ovmf provides UEFI firmware)
+    qemu-system-x86 qemu-system-gui qemu-utils ovmf gdb
+    # Test/benchmark scripts and font generation
+    python3
     # Misc build utilities
     make file
 )
