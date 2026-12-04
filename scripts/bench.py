@@ -8,7 +8,8 @@ Boots the ISO N times under QEMU and collects, per boot:
   * host wall time to prompt  (host: QEMU process start -> shell prompt;
                                includes QEMU startup, firmware and Limine)
 and reports median / p90 / min / max. Also reports kernel image size from
-the ELF program headers.
+the ELF program headers, idle CPU and interrupt cost (irqbench), and
+allocator latency (membench) with memory-manager overhead (meminfo).
 
 All numbers are QEMU measurements on the host they were taken on; they do
 not predict physical-hardware behaviour.
@@ -100,6 +101,36 @@ def idle_and_irq(iso, accel, seconds):
         vm.stop()
 
 
+MEMBENCH_ROW = re.compile(r"^  ((?:frame|frames|kmalloc|vmm_alloc)\b.*?)\s+(\d+)\s+"
+                          r"(\d+\.\d)\s+(\d+\.\d)\s*$", re.M)
+
+
+def memory(iso, accel):
+    """membench rows (ns per op) and the memory manager's own overhead."""
+    vm = QemuVM(iso, accel=accel)
+    try:
+        vm.start()
+        vm.wait_for(r"xenon> $", timeout=60)
+        log = vm.output()
+        out = vm.command("membench", timeout=180)
+        rows = {name.strip(): {"alloc_ns": float(a), "free_ns": float(f)}
+                for name, _batch, a, f in MEMBENCH_ROW.findall(out)}
+        info = vm.command("meminfo")
+        result = {"rows": rows}
+        for key, pattern, text in (
+                ("table_frames", r"Page tables\s+\d-level, (\d+) frames", info),
+                ("frames_managed", r"Frames\s+(\d+) managed", info),
+                ("frames_free", r"managed \([^)]*\), (\d+) free", info),
+                ("reclaimed_frames", r"Reclaimed [\d.]+ [KM]iB of bootloader memory \((\d+) frames\)",
+                 log)):
+            m = re.search(pattern, text)
+            if m:
+                result[key] = int(m.group(1))
+        return result
+    finally:
+        vm.stop()
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--iso", required=True)
@@ -110,6 +141,8 @@ def main():
     p.add_argument("--idle-boots", type=int, default=5,
                    help="boots used for the idle-CPU and irqbench measurements")
     p.add_argument("--idle-seconds", type=float, default=3.0)
+    p.add_argument("--mem-boots", type=int, default=3,
+                   help="boots used for membench (each runs 9 rounds per operation)")
     args = p.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
@@ -126,6 +159,13 @@ def main():
         idle_runs.append(r)
         print(f"  idle {i + 1}: host CPU {r['idle_cpu'] * 100:5.1f} % of a core, "
               f"INT {r.get('int_round_trip_ns')} ns, EOI {r.get('eoi_ns')} ns")
+
+    mem_runs = []
+    for i in range(args.mem_boots):
+        r = memory(args.iso, args.accel)
+        mem_runs.append(r)
+        print(f"  memory {i + 1}: {len(r['rows'])} membench rows, "
+              f"{r.get('table_frames')} page-table frames, {r.get('reclaimed_frames')} reclaimed")
 
     filesz, memsz = elf_load_sizes(args.kernel)
     qemu_version = subprocess.run(["qemu-system-x86_64", "--version"], capture_output=True,
@@ -145,7 +185,13 @@ def main():
                       for name in runs[0]["phases"]},
         "runs": runs,
         "idle_runs": idle_runs,
+        "mem_runs": mem_runs,
     }
+    if mem_runs and mem_runs[0]["rows"]:
+        result["membench_ns"] = {
+            name: {op: stats([r["rows"][name][op] for r in mem_runs if name in r["rows"]])
+                   for op in ("alloc_ns", "free_ns")}
+            for name in mem_runs[0]["rows"]}
     if idle_runs:
         result["idle_cpu"] = stats([r["idle_cpu"] for r in idle_runs])
         for key in ("int_round_trip_ns", "eoi_ns"):
@@ -176,6 +222,17 @@ def main():
             s = result[key]
             print(f"{label:<22}{s['median']:>12.1f}{s['p90']:>12.1f}"
                   f"{s['min']:>12.1f}{s['max']:>12.1f}")
+    if "membench_ns" in result:
+        print(f"\n{'membench (ns/op)':<26}{'alloc med':>10}{'min':>8}{'max':>8}"
+              f"{'free med':>10}{'min':>8}{'max':>8}   ({len(mem_runs)} boots)")
+        for name, ops in result["membench_ns"].items():
+            a, f = ops["alloc_ns"], ops["free_ns"]
+            print(f"  {name:<24}{a['median']:>10.1f}{a['min']:>8.1f}{a['max']:>8.1f}"
+                  f"{f['median']:>10.1f}{f['min']:>8.1f}{f['max']:>8.1f}")
+        r = mem_runs[0]
+        print(f"page-table frames {r.get('table_frames')}, frames managed "
+              f"{r.get('frames_managed')}, free {r.get('frames_free')}, reclaimed "
+              f"{r.get('reclaimed_frames')}")
 
 
 def _cpu_model():

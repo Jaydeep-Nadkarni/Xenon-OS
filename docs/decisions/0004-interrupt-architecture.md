@@ -1,6 +1,8 @@
 # 0004 — Interrupt architecture for V0.2
 
 **Status:** accepted (V0.2). Supersedes [0003](0003-polled-io-for-v0.1.md).
+Decision 3 (the fixed physical-mapping window) was replaced in V0.3 by the
+VMM's kernel virtual area; see [0005](0005-memory-management.md).
 
 ## Context
 V0.2 needs CPU exception handling, external interrupts and a timer on

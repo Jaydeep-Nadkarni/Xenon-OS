@@ -4,8 +4,8 @@
 |---|---|
 | **V0.1 Bootable Foundation** | **Complete (2026-12-02).** Verified in QEMU, BIOS and UEFI |
 | **V0.2 CPU and Interrupts** | **Complete (2026-12-03).** Verified in QEMU, BIOS and UEFI |
-| V0.3 Memory Management | Next |
-| V0.4 Scheduling | Planned |
+| **V0.3 Memory Management** | **Complete (2026-12-04).** Verified in QEMU, BIOS and UEFI |
+| V0.4 Scheduling | Next |
 | V0.5 Drivers and Storage | Planned |
 | V0.6 Userspace | Planned |
 | V0.7 Desktop Foundation | Planned |
@@ -52,23 +52,46 @@
 - **Hardware interrupt latency** (device → handler). Not measured yet; it
   needs a timestamped reference.
 
-## V0.3 — Memory Management (next)
+## V0.3 — Memory Management (complete)
+
+| Item | Status | Verified by |
+|---|---|---|
+| Physical memory manager (bitmap, hint, aligned runs) | Done | Unit tests (differential, exhaustion, double free, overlapping maps); `memtest` on BIOS and UEFI maps |
+| Bootloader memory reclaimed | Done | Boot log; frames counted in `meminfo`; debug builds poison it and still pass every test |
+| Kernel-owned page tables (4/5-level), CR3 switch | Done | Boot log; every test boots on them; unit tests for the page-table code |
+| Direct map with 2 MiB pages, framebuffer WC, PAT programmed | Done | `meminfo`; framebuffer screendump checks |
+| Kernel image W^X, NX data | Done | `fault wp` (write to `.rodata`) and `fault nx` (jump into `.data`) fault, and the report names the section |
+| Physical-mapping window folded into the VMM | Done | ACPI and APIC bring-up through `physmap_map`; `memtest` read-only alias check |
+| #PF / #DF report the region and mapping of the address | Done | `fault pf`, `wp`, `nx`, `so` integration checks |
+| Guarded kernel stack | Done | `fault so` overflows into the guard page and #DF names it |
+| Page allocation API, kernel virtual area (`vmm_alloc`) | Done | `memtest` (zeroed, RW NX, guard page, no leak) |
+| Kernel heap (`kmalloc`, page-backed above 1 KiB) | Done | Unit tests; `memtest` 768 mixed sizes with content checks |
+| Slab allocator (`kmem_cache`) | Done | Unit tests (reuse, release, fault detection); `memtest` custom cache |
+| Measurements | Done | [benchmarks.md](benchmarks.md): allocation latency, overhead, init cost |
+
+**Deferred, with reasons:**
+
+- **Locking, per-CPU caches and interrupt-safe allocation.** These need the
+  V0.4 scheduler and SMP to be meaningful and testable.
+- **Multi-page slabs for the 512 and 1024-byte classes.** They need an
+  off-page slab lookup. Build them when measurements show those classes
+  matter.
+- **Global kernel mappings and 1 GiB direct-map pages.** These help once
+  several address spaces exist (V0.6) or with much more RAM.
+- **Recoverable page faults** (demand paging, copy-on-write). These need
+  user address spaces (V0.6).
+
+## V0.4 — Scheduling (next)
 
 Recommended order:
 
-1. **Physical memory manager.** Build it from the validated memory map:
-   - a bitmap or free-list frame allocator over usable memory;
-   - bootloader-reclaimable memory reclaimed once nothing references it (the
-     Limine page tables and stack are in there);
-   - unit tests for the allocator logic.
-2. **Virtual memory manager.**
-   - Kernel-owned page tables (PML4 or LA57), built from scratch, with the
-     kernel image mapped W^X and an HHDM of all RAM.
-   - Fold the V0.2 physical-mapping window (`physmap_map`) into the VMM,
-     with the same interface and caching rules.
-   - #PF handling stays fatal, but reports which mapping, if any, covers
-     the address.
-3. **Kernel heap.** Page-granular first, with explicit failure reporting.
-4. **Slab allocator** for fixed-size kernel objects.
-5. **Measurements:** allocation latency and throughput, memory overhead and
-   fragmentation, recorded in benchmarks.md.
+1. **Threads.** A thread structure with a `vmm_alloc` stack (guard page
+   included), a context-switch routine in `arch/`, and a run queue.
+   Grow the VMM's area table or replace it for many stacks.
+2. **Preemption.** Driven by the LAPIC timer. Decide between periodic and
+   TSC-deadline mode and measure context-switch latency.
+3. **Synchronisation:** spinlocks with interrupt masking, then sleeping
+   locks. Make the frame allocator, VMM and slab allocator safe under them,
+   and measure the cost with `membench`.
+4. **SMP:** AP start-up (INIT-SIPI-SIPI, a trampoline below 1 MiB), per-CPU
+   data, and TLB shootdown for kernel mappings.

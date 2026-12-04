@@ -6,7 +6,7 @@ XENON OS is an independent x86_64 operating system written from scratch in
 freestanding C11. It has its own kernel and is not based on Linux or any
 other existing OS. Booting is handled by the Limine bootloader.
 
-**Status: V0.2 (CPU and Interrupts), complete.** The kernel:
+**Status: V0.3 (Memory Management), complete.** The kernel:
 - boots in QEMU under both BIOS and UEFI;
 - validates everything the bootloader hands it;
 - logs to the serial port and to the framebuffer;
@@ -14,6 +14,9 @@ other existing OS. Booting is handled by the Limine bootloader.
 - has its own GDT, TSS and IDT, and reports any CPU exception with a register dump;
 - routes interrupts through the local APIC and I/O APIC, which it discovers from ACPI;
 - runs a 100 Hz timer calibrated against the TSC;
+- manages physical memory with a frame allocator, runs on its own page
+  tables (W^X kernel image, NX direct map, guarded kernel stack) and has a
+  slab-based kernel heap;
 - runs an interactive kernel shell with interrupt-driven input that halts the CPU when idle.
 
 ![XENON OS boot screen](docs/images/boot-screen.png)
@@ -34,15 +37,21 @@ other existing OS. Booting is handled by the Limine bootloader.
 | ACPI | RSDP → RSDT/XSDT → MADT, with checksum, length and entry validation |
 | Interrupt controllers | 8259 PIC remapped and masked; local APIC (xAPIC); I/O APIC with ISA overrides |
 | Timer | LAPIC periodic at 100 Hz, calibrated against the TSC |
+| Frame allocator | Bitmap over usable RAM; single frames and aligned contiguous runs; double frees caught; bootloader memory reclaimed after boot |
+| Kernel page tables | Built from scratch: direct map with 2 MiB pages, framebuffer write-combining, kernel image W^X, PAT programmed; 4- and 5-level paging |
+| Kernel virtual area | Guarded page allocations (`vmm_alloc`) and device/firmware mappings (`physmap_map`); the 64 KiB kernel stack has a guard page |
+| Kernel heap | Slab caches; `kmalloc` 16–1024 B in slabs, larger in whole pages; debug builds poison freed memory and catch double frees |
 | Kernel shell | Interrupt-driven input from serial (IRQ 4) and the PS/2 keyboard (IRQ 1); idles with `HLT`; Backspace, Ctrl+U, Ctrl+C and Ctrl+L |
 | Shell: `help`, `clear`, `version` | |
 | Shell: `info` | CPU, firmware, bootloader, framebuffer, TSC, uptime |
-| Shell: `meminfo` | The real memory map and kernel section sizes |
+| Shell: `meminfo` | The memory map, kernel sections, frame allocator, page tables, kernel virtual area and per-cache heap statistics |
+| Shell: `memtest` | Self-test of every allocator on live memory, with a leak check |
+| Shell: `membench` | Allocation and free latency (frames, 2 MiB runs, `kmalloc`, `vmm_alloc`) |
 | Shell: `irqinfo` | Controllers, timer, per-vector interrupt counts, tick vs TSC uptime |
 | Shell: `irqbench` | Software-interrupt round trip and LAPIC EOI cost |
 | Shell: `reboot` | Resets via i8042 → 0xCF9 → triple fault |
 | Shell: `panic [msg]` | Deliberate panic, for diagnostics |
-| Shell: `fault <kind>` | Raise `bp`, `de`, `ud`, `gp`, `pf` or `df`, for diagnostics |
+| Shell: `fault <kind>` | Raise `bp`, `de`, `ud`, `gp`, `pf`, `df`, a stack overflow (`so`), a `.rodata` write (`wp`) or a `.data` jump (`nx`), for diagnostics |
 | Timing | Kernel init time measured with the TSC; bootloader time comes from Limine |
 
 ## Quick start (Windows 11 + WSL2)
@@ -98,7 +107,7 @@ Inside a WSL shell you can use `make` directly.
 | `make test` | Host unit tests (ASan/UBSan) and QEMU integration tests |
 | `make test-unit` | Unit tests only |
 | `make test-integration` | Integration tests only |
-| `make bench` | 20-boot timing and size baseline, plus idle CPU and `irqbench` on 5 boots (see [docs/benchmarks.md](docs/benchmarks.md)) |
+| `make bench` | 20-boot timing and size baseline, idle CPU and `irqbench` on 5 boots, `membench` on 3 boots (see [docs/benchmarks.md](docs/benchmarks.md)) |
 | `make size` | Kernel section sizes |
 | `make clean` | Remove `build/` |
 | `make distclean` | Also remove the downloaded Limine |
@@ -141,7 +150,13 @@ verified.
     MADT parsing, including malformed tables;
   - timer calibration arithmetic, checked differentially against 128-bit
     maths;
-  - the interrupt-to-shell ring buffer.
+  - the interrupt-to-shell ring buffer;
+  - the bit array and the frame allocator (differential against simple
+    models, plus exhaustion, double free, reclaim and overlapping maps);
+  - page-table mapping, translation and unmapping over simulated physical
+    memory (4 KiB, 2 MiB and 1 GiB pages; 4- and 5-level);
+  - the slab allocator and `kmalloc` (size classes, reuse, large
+    allocations, fault detection, random stress with content checks).
 - **Integration tests** (`scripts/qemu_test.py`) boot the ISO in QEMU and
   check:
   - the boot log, for both content and order;
@@ -152,9 +167,14 @@ verified.
   - panic, including that the CPU stays halted afterwards;
   - each CPU exception kind (#DE, #UD, #GP, #PF, #DF): name, register dump,
     IST stack and halt; #BP resumes;
+  - memory protection: a kernel stack overflow hits the guard page, a write
+    to `.rodata` and a jump into `.data` fault, and each report names the
+    region;
+  - the memory managers: `memtest` passes twice with no leak, `meminfo`
+    and `membench` report;
   - interrupts: tick rate against the TSC, keyboard and serial IRQ counts,
     no LAPIC errors, idle host CPU below 25 % of a core;
-  - UEFI boot, including PS/2 input and the interrupt checks;
+  - UEFI boot, including PS/2 input, the interrupt checks and `memtest`;
   - 5 repeated unattended boots.
 - **Artefacts:** screenshots and serial logs go to `build/<config>/test/`.
 
@@ -163,11 +183,14 @@ verified.
 ```text
 boot/limine.conf          Limine configuration (boot/limine/ = fetched binaries)
 kernel/arch/x86_64/       entry, CPUID/CR/MSR, reset, port I/O, GDT/TSS, IDT + stubs,
-                          exceptions, PIC, LAPIC + timer, I/O APIC, physmap window
+                          exceptions, PIC, LAPIC + timer, I/O APIC, page tables,
+                          MMU (PAT, CR3), stack switch
 kernel/core/              init sequence, boot info, log, panic, clock, timer tick,
                           ACPI + MADT, memmap, shell
+kernel/mm/                frame allocator, page API, VMM + physmap, slab + kmalloc,
+                          memory diagnostics
 kernel/drivers/           serial, framebuffer, fbcon, PS/2 keyboard
-kernel/lib/               string, printf, units, 8x16 font
+kernel/lib/               string, printf, units, bitmap, 8x16 font
 kernel/include/           kernel headers (xenon/), limine.h
 tests/unit/               host unit tests
 scripts/                  setup, toolchain, Limine fetch, QEMU tests, bench, psf2c
@@ -175,13 +198,20 @@ docs/                     architecture, roadmap, benchmarks, decisions/
 linker.ld, Makefile
 ```
 
-## Known limitations (V0.2)
+## Known limitations (V0.3)
 
 - **Every exception except #BP is fatal.** Nothing can be recovered yet;
   there is no demand paging and no user mode.
-- **No memory management.** There are no physical or virtual allocators;
-  `meminfo` only reports the map. Device MMIO and ACPI tables go through a
-  small fixed mapping window until the V0.3 VMM.
+- **The allocators are not interrupt-safe or SMP-safe.** Interrupt handlers
+  never allocate, and only one CPU runs. V0.4 adds locking.
+- **Heap overhead is uneven.** One-page slabs hold 75 % payload in the
+  1024-byte class and 87.5 % in the 512-byte class. Requests above 1024
+  bytes take whole pages. See
+  [decision 0005](docs/decisions/0005-memory-management.md).
+- **No swapping, demand paging or user address spaces.** Kernel mappings
+  are not global yet, and 1 GiB pages are not used.
+- **The kernel virtual area has 32 named slots.** That is enough for now,
+  but V0.4 threads will need more.
 - **Single core.** The second vCPU is never started, and interrupts go to
   the boot CPU only.
 - **xAPIC only.** If the firmware left the local APIC in x2APIC mode, the
@@ -190,9 +220,9 @@ linker.ld, Makefile
 - **The timer is periodic at 100 Hz.** Calibration under nested
   virtualization can be off by up to about 1 %. Wall time is unaffected,
   because it comes from the TSC.
-- **Kernel init is slower: 40 ms against 19 ms in V0.1** (nested KVM). The
-  timer calibration and the longer serial boot log account for most of it
-  (see [benchmarks](docs/benchmarks.md)).
+- **Kernel init takes about 40 ms under nested KVM, against 19 ms in
+  V0.1.** The timer calibration and the serial boot log account for most of
+  it (see [benchmarks](docs/benchmarks.md)).
 - **Keyboard support is narrow.** It is a PS/2 US-QWERTY layout. The i8042
   is configured but not reset or self-tested, and the mouse port is
   disabled. There is no USB keyboard support. Arrow keys, function keys,
