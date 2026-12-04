@@ -228,6 +228,47 @@ TEST(test_pmm_plan_errors)
     CHECK_U64(l.bitmap_phys, 0x1000);
 }
 
+/*
+ * A malformed map where the usable entry at 1 MiB also covers the kernel
+ * image and bootloader memory: the bitmap (filled before any region is
+ * marked) must not land on either.
+ */
+TEST(test_pmm_plan_overlapping_map)
+{
+    const struct memmap_region map[] = {
+        { 0x00100000, 0x1fe00000, MEM_USABLE },
+        { 0x00100000, 0x00030000, MEM_KERNEL_AND_MODULES },     /* at the start of usable */
+        { 0x00130000, 0x00000800, MEM_BOOTLOADER_RECLAIMABLE }, /* half a frame, right after */
+        { 0x00134000, 0x00001000, MEM_RESERVED },               /* gap of 3 frames before it */
+    };
+    struct pmm_layout l;
+    CHECK(pmm_plan(map, 4, 1ull << 39, &l) == PMM_OK);
+    /* 0x1ff00 frames need a 4-frame bitmap; the 3-frame gap at 0x131000 is too small. */
+    CHECK_U64(l.bitmap_bytes, (0x1ff00ull + 63) / 64 * 8);
+    CHECK_U64(l.bitmap_phys, 0x135000);
+    CHECK(!memmap_overlaps(map + 1, 3, l.bitmap_phys, l.bitmap_bytes,
+                           ~MEMMAP_TYPE_BIT(MEM_USABLE)));
+
+    /* The initialised allocator never hands out the overlapped frames either. */
+    struct sim s;
+    CHECK(sim_init(&s, map, 4, 1ull << 39));
+    CHECK(pmm_frame_used(&s.p, 0x100000));
+    CHECK(pmm_frame_used(&s.p, 0x12f000));
+    CHECK(pmm_frame_used(&s.p, 0x130000));
+    CHECK(pmm_frame_used(&s.p, 0x134000));
+    CHECK(pmm_frame_used(&s.p, 0x135000));                     /* the bitmap */
+    CHECK(!pmm_frame_used(&s.p, 0x131000));
+    CHECK(!pmm_frame_used(&s.p, 0x139000));
+    free(s.storage);
+
+    /* If every usable frame is claimed by another entry, there is no room. */
+    const struct memmap_region covered[] = {
+        { 0x00100000, 0x00100000, MEM_USABLE },
+        { 0x00000000, 0x00300000, MEM_KERNEL_AND_MODULES },
+    };
+    CHECK(pmm_plan(covered, 2, 1ull << 39, &l) == PMM_ERR_NO_ROOM);
+}
+
 TEST(test_pmm_exhaust_and_free)
 {
     struct sim s;
@@ -278,6 +319,16 @@ TEST(test_pmm_free_errors)
     CHECK(pmm_free(&s.p, phys, 4) == PMM_ERR_NOT_ALLOCATED);
     CHECK_U64(s.p.free_frames, before + 1);
     CHECK(pmm_free(&s.p, phys + 4096, 3) == PMM_OK);
+
+    /* Frame 0 and the bitmap are refused in every build, strict mode or not. */
+    CHECK(!s.p.strict);
+    CHECK(pmm_free(&s.p, 0, 1) == PMM_ERR_NOT_RAM);
+    CHECK(pmm_free(&s.p, s.layout.bitmap_phys, 1) == PMM_ERR_NOT_RAM);
+    CHECK(pmm_free(&s.p, s.layout.bitmap_phys + 3 * 4096, 1) == PMM_ERR_NOT_RAM);
+    CHECK(pmm_free(&s.p, s.layout.bitmap_phys - 4096, 2) == PMM_ERR_NOT_RAM);  /* straddles */
+    CHECK_U64(s.p.free_frames, before + 4);
+    CHECK(pmm_frame_used(&s.p, 0));
+    CHECK(pmm_frame_used(&s.p, s.layout.bitmap_phys));
 
     /* Without strict mode a reserved frame looks allocated; strict mode refuses it. */
     s.p.strict = true;
@@ -387,6 +438,7 @@ int main(void)
     RUN(test_bitmap_differential);
     RUN(test_pmm_plan_and_init);
     RUN(test_pmm_plan_errors);
+    RUN(test_pmm_plan_overlapping_map);
     RUN(test_pmm_exhaust_and_free);
     RUN(test_pmm_free_errors);
     RUN(test_pmm_contiguous);
