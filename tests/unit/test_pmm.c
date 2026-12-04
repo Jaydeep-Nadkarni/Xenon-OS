@@ -320,8 +320,7 @@ TEST(test_pmm_reclaim)
     CHECK(!pmm_frame_used(&s.p, 0x1ec00000));
     /* Reclaimed memory is now valid to free in strict mode. */
     s.p.strict = true;
-    uint64_t phys;
-    CHECK(pmm_alloc(&s.p, 0x300, 0x100, &phys) || 1);
+    CHECK(pmm_free(&s.p, 0x1ec00000, 1) == PMM_ERR_NOT_ALLOCATED);
     free(s.storage);
 
     /* An overlapping kernel region keeps its frames; frame 0 is never reclaimed. */
