@@ -105,6 +105,29 @@ TEST(test_robustness)
     CHECK_STR(buf, "trailing %");
 }
 
+TEST(test_star_width_bounds)
+{
+    /*
+     * A '*' width of INT_MIN used to be negated (signed overflow, caught by
+     * UBSan here), and '*' widths were unbounded. Both now clamp to the
+     * literal-width bound of 100000: left-justified for negative values.
+     */
+    char buf[8];
+    size_t n = ksnprintf(buf, sizeof(buf), "%*d", INT_MIN, 5);
+    CHECK_U64(n, 100000);
+    CHECK_STR(buf, "5      ");
+    n = ksnprintf(buf, sizeof(buf), "%*d", INT_MAX, 5);
+    CHECK_U64(n, 100000);
+    CHECK_STR(buf, "       ");
+    /* Widths below the bound are honoured exactly. */
+    n = ksnprintf(buf, sizeof(buf), "%*s", -99999, "x");
+    CHECK_U64(n, 99999);
+    CHECK_STR(buf, "x      ");
+    n = ksnprintf(buf, sizeof(buf), "%*s", 99999, "x");
+    CHECK_U64(n, 99999);
+    CHECK_STR(buf, "       ");
+}
+
 static void count_emit(char c, void *ctx)
 {
     (void)c;
@@ -174,6 +197,7 @@ int main(void)
     RUN(test_pointer);
     RUN(test_truncation);
     RUN(test_robustness);
+    RUN(test_star_width_bounds);
     RUN(test_streaming_has_no_length_limit);
     RUN(test_format_bytes);
     RUN(test_unix_to_utc);
