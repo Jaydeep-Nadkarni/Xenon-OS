@@ -245,5 +245,6 @@ linker.ld, Makefile
 - [docs/architecture.md](docs/architecture.md): subsystems, boundaries, memory layout
 - [docs/roadmap.md](docs/roadmap.md): milestone status
 - [docs/benchmarks.md](docs/benchmarks.md): methodology and baseline results
+- [docs/security.md](docs/security.md): threat model and security review findings
 - [docs/decisions/](docs/decisions/): architecture decision records
 - [CLAUDE.md](Claude.md): engineering guidelines

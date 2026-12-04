@@ -95,19 +95,30 @@ static void map_range(uint64_t va, uint64_t pa, uint64_t size, unsigned flags,
     }
 }
 
+/*
+ * Map usable and bootloader-reclaimable RAM. Any page that another entry
+ * also claims is left out ("reserved wins", as in the frame allocator): if
+ * a malformed map let a usable entry overlap the kernel image, mapping it
+ * would create a writable alias of kernel code and break W^X.
+ */
 static void map_direct(const struct boot_info *bi)
 {
+    const uint32_t ram = MEMMAP_TYPE_BIT(MEM_USABLE) | MEMMAP_TYPE_BIT(MEM_BOOTLOADER_RECLAIMABLE);
     for (size_t i = 0; i < bi->memmap_count; i++) {
         const struct memmap_region *r = &bi->memmap[i];
         if (r->type != MEM_USABLE && r->type != MEM_BOOTLOADER_RECLAIMABLE)
             continue;
         uint64_t end = r->length > UINT64_MAX - r->base ? UINT64_MAX : r->base + r->length;
-        uint64_t lo = align_up(r->base, PAGE_SIZE);
+        uint64_t cur = align_up(r->base, PAGE_SIZE);
         uint64_t hi = end & ~(uint64_t)(PAGE_SIZE - 1);
         if (hi > vm.phys_limit)
             hi = vm.phys_limit;
-        if (lo < hi)
-            map_range(vm.hhdm + lo, lo, hi - lo, VM_WRITE | VM_CACHE_WB, true, true);
+        uint64_t stop;
+        while (cur < hi && memmap_next_clear(bi->memmap, bi->memmap_count, ~ram, PAGE_SIZE,
+                                             &cur, hi, &stop)) {
+            map_range(vm.hhdm + cur, cur, stop - cur, VM_WRITE | VM_CACHE_WB, true, true);
+            cur = stop;
+        }
     }
 }
 
@@ -332,8 +343,26 @@ void *physmap_map(uint64_t phys, size_t size, enum physmap_kind kind)
     uint64_t first = phys & ~(uint64_t)(PAGE_SIZE - 1);
     uint64_t span = (phys - first) + size;
     uint64_t pages = span / PAGE_SIZE + (span % PAGE_SIZE != 0);
+    if (pages > VMM_KVA_PAGES / 4)
+        return 0;
+    /*
+     * Device addresses come from firmware tables (the MADT) and are
+     * untrusted. A writable uncached mapping of RAM would alias kernel
+     * memory (bypassing W^X) with a conflicting memory type, so refuse it.
+     * Read-only firmware-table mappings may cover RAM: they are WB, like
+     * the direct map, and cannot write.
+     */
+    if (kind == PHYSMAP_MMIO) {
+        const struct boot_info *bi = bootinfo();
+        if (memmap_overlaps(bi->memmap, bi->memmap_count, first, pages * PAGE_SIZE,
+                            MEMMAP_RAM_TYPES)) {
+            log_warn("Refusing device mapping of %p-%p: it overlaps RAM in the memory map",
+                     (void *)(uintptr_t)first, (void *)(uintptr_t)(first + pages * PAGE_SIZE));
+            return 0;
+        }
+    }
     uint64_t va;
-    if (pages > VMM_KVA_PAGES / 4 || !kva_reserve((size_t)pages, &va))
+    if (!kva_reserve((size_t)pages, &va))
         return 0;
     unsigned flags = kind == PHYSMAP_MMIO ? (VM_WRITE | VM_CACHE_UC) : VM_CACHE_WB;
     for (size_t i = 0; i < pages; i++) {

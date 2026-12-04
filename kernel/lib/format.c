@@ -5,9 +5,13 @@
  * The formatter streams characters through a callback so callers never need
  * a temporary buffer and output is never silently truncated.
  */
+#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <xenon/format.h>
+
+/* Upper bound for field widths (a literal width stops growing past it). */
+#define MAX_WIDTH 100000
 
 enum length_mod { LEN_DEFAULT, LEN_HH, LEN_H, LEN_L, LEN_LL, LEN_Z };
 
@@ -132,13 +136,15 @@ size_t kvformat(format_emit_fn emit, void *ctx, const char *fmt, va_list ap_in)
             int w = va_arg(ap, int);
             if (w < 0) {
                 sp.left = true;
-                w = -w;
+                /* -INT_MIN overflows; it is clamped below anyway. */
+                w = w == INT_MIN ? INT_MAX : -w;
             }
-            sp.width = w;
+            /* Same bound as a literal width: a huge width would pad for minutes. */
+            sp.width = w < MAX_WIDTH ? w : MAX_WIDTH;
             p++;
         } else {
             while (*p >= '0' && *p <= '9') {
-                if (sp.width < 100000)
+                if (sp.width < MAX_WIDTH)
                     sp.width = sp.width * 10 + (*p - '0');
                 p++;
             }

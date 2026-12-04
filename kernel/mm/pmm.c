@@ -76,7 +76,13 @@ enum pmm_status pmm_plan(const struct memmap_region *regions, size_t n, uint64_t
     size_t bytes = bitmap_words(frames) * sizeof(uint64_t);
     size_t need = bytes / PMM_FRAME_SIZE + (bytes % PMM_FRAME_SIZE != 0);
 
-    /* Pass 0 prefers memory above 1 MiB; pass 1 takes anything but frame 0. */
+    /*
+     * Pass 0 prefers memory above 1 MiB; pass 1 takes anything but frame 0.
+     * The bitmap is filled before any region is marked, so it must not
+     * touch a frame that another entry also claims: in a malformed map that
+     * could be the kernel image or bootloader memory still in use.
+     */
+    const uint32_t blocking = ~MEMMAP_TYPE_BIT(MEM_USABLE);
     for (int pass = 0; pass < 2; pass++) {
         size_t floor = pass == 0 ? FRAMES_PER_MIB : 1;
         for (size_t i = 0; i < n; i++) {
@@ -85,11 +91,17 @@ enum pmm_status pmm_plan(const struct memmap_region *regions, size_t n, uint64_t
                 continue;
             if (first < floor)
                 first = floor;
-            if (first < end && end - first >= need) {
-                out->frames = frames;
-                out->bitmap_bytes = bytes;
-                out->bitmap_phys = (uint64_t)first * PMM_FRAME_SIZE;
-                return PMM_OK;
+            uint64_t cur = (uint64_t)first * PMM_FRAME_SIZE, stop;
+            const uint64_t lim = (uint64_t)end * PMM_FRAME_SIZE;
+            while (cur < lim &&
+                   memmap_next_clear(regions, n, blocking, PMM_FRAME_SIZE, &cur, lim, &stop)) {
+                if ((stop - cur) / PMM_FRAME_SIZE >= need) {
+                    out->frames = frames;
+                    out->bitmap_bytes = bytes;
+                    out->bitmap_phys = cur;
+                    return PMM_OK;
+                }
+                cur = stop;
             }
         }
     }
@@ -158,12 +170,16 @@ bool pmm_alloc(struct pmm *p, size_t count, size_t align_frames, uint64_t *phys_
     return true;
 }
 
+/* Frame 0 and the bitmap's own frames are never free, in any build. */
+static bool range_is_pinned(const struct pmm *p, size_t first, size_t end)
+{
+    size_t bitmap_first = (size_t)(p->bitmap_phys / PMM_FRAME_SIZE);
+    return first == 0 || (first < bitmap_first + p->bitmap_frames && end > bitmap_first);
+}
+
 /* Strict mode: is every frame of [first, end) inside a region of an allowed type? */
 static bool range_is_ram(const struct pmm *p, size_t first, size_t end)
 {
-    size_t bitmap_first = (size_t)(p->bitmap_phys / PMM_FRAME_SIZE);
-    if (first == 0 || (first < bitmap_first + p->bitmap_frames && end > bitmap_first))
-        return false;
     size_t cur = first;
     while (cur < end) {
         size_t next = cur;
@@ -190,6 +206,13 @@ enum pmm_status pmm_free(struct pmm *p, uint64_t phys, size_t count)
     if (f >= p->frames || count > p->frames - f)
         return PMM_ERR_RANGE;
     size_t first = (size_t)f;
+    /*
+     * Their bits are set, so without this check a stray free would succeed
+     * and hand out frame 0 (the "no frame" value) or the bitmap itself.
+     * The check is O(1); the memory-map walk below stays debug-only.
+     */
+    if (range_is_pinned(p, first, first + count))
+        return PMM_ERR_NOT_RAM;
     if (p->strict && !range_is_ram(p, first, first + count))
         return PMM_ERR_NOT_RAM;
     if (bitmap_count_set(p->bitmap, first, count) != count)
