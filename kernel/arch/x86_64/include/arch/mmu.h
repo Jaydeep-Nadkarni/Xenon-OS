@@ -20,6 +20,7 @@ struct arch_mmu_info {
     unsigned phys_addr_bits;    /* MAXPHYADDR */
     bool nx;                    /* EFER.NXE: the NX bit may be used */
     bool pat_reprogrammed;      /* the PAT differed from the kernel's layout */
+    uint64_t pat_before;        /* IA32_PAT as the bootloader left it */
     uint64_t pat;               /* IA32_PAT after init */
 };
 

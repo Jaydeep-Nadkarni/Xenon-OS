@@ -28,7 +28,6 @@
 #define PAT_UC      3u
 #define PAT_WC      5u
 #define CR4_PGE     (1ull << 7)
-#define CR4_LA57    (1ull << 12)
 
 static struct pt_env env;
 static uint64_t direct_map;
@@ -80,7 +79,8 @@ void arch_mmu_init(uint64_t direct_map_offset, uint64_t (*alloc)(void),
     env = (struct pt_env){ info.levels, table_virt, alloc_table, 0 };
 
     /* Changing the PAT under live mappings needs the caches written back first. */
-    if (arch_rdmsr(MSR_PAT) != KERNEL_PAT) {
+    info.pat_before = arch_rdmsr(MSR_PAT);
+    if (info.pat_before != KERNEL_PAT) {
         wbinvd();
         arch_wrmsr(MSR_PAT, KERNEL_PAT);
         wbinvd();

@@ -47,6 +47,7 @@ struct vmm_stats {
     size_t physmap_pages;
     size_t areas;                   /* live vmm_alloc areas */
     bool pat_reprogrammed;
+    uint64_t pat_before;            /* IA32_PAT as the bootloader left it */
     bool nx;
 };
 
@@ -74,6 +75,9 @@ void vmm_free(void *va, size_t pages);
  * exception handler. Returns the length written (always NUL-terminated).
  */
 size_t vmm_describe(uint64_t addr, char *buf, size_t size);
+
+/* Current translation of `va`; false if it is not mapped. */
+bool vmm_translate(uint64_t va, uint64_t *phys, unsigned *vm_flags);
 
 /* True if the framebuffer is mapped (vmm_init found sane geometry). */
 bool vmm_framebuffer_mapped(void);

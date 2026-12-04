@@ -201,6 +201,7 @@ void vmm_init(const struct boot_info *bi)
     vm.st.paging_levels = vm.mmu.levels;
     vm.st.nx = vm.mmu.nx;
     vm.st.pat_reprogrammed = vm.mmu.pat_reprogrammed;
+    vm.st.pat_before = vm.mmu.pat_before;
 
     uint64_t old_root = arch_mmu_current_root();
     vm.root = mm_alloc_table_frame();
@@ -219,9 +220,13 @@ void vmm_init(const struct boot_info *bi)
     format_bytes(direct, sizeof(direct), vm.st.direct_map_bytes);
     log_info("Paging: kernel page tables active (%u-level, direct map %s, %zu x 2 MiB pages)",
              vm.mmu.levels, direct, vm.st.direct_map_large_pages);
-    log_info("Kernel image mapped W^X: text R-X, rodata R--, data RW-%s; PAT %s",
-             vm.mmu.nx ? ", NX" : " (no NX: CPU lacks it)",
-             vm.mmu.pat_reprogrammed ? "reprogrammed" : "already in kernel layout");
+    if (vm.mmu.pat_reprogrammed)
+        log_info("Kernel image mapped W^X: text R-X, rodata R--, data RW-%s; PAT set (was %p)",
+                 vm.mmu.nx ? ", NX" : " (no NX: CPU lacks it)",
+                 (void *)(uintptr_t)vm.mmu.pat_before);
+    else
+        log_info("Kernel image mapped W^X: text R-X, rodata R--, data RW-%s; PAT unchanged",
+                 vm.mmu.nx ? ", NX" : " (no NX: CPU lacks it)");
 }
 
 /* ---- kernel virtual area ---- */
@@ -458,6 +463,18 @@ size_t vmm_describe(uint64_t addr, char *buf, size_t size)
         PUT("; not mapped");
 #undef PUT
     return n < size ? n : (size ? size - 1 : 0);
+}
+
+bool vmm_translate(uint64_t va, uint64_t *phys, unsigned *vm_flags)
+{
+    struct arch_mmu_lookup l;
+    if (!vm.ready || !arch_mmu_translate(arch_mmu_current_root(), va, &l))
+        return false;
+    if (phys)
+        *phys = l.phys;
+    if (vm_flags)
+        *vm_flags = l.vm_flags;
+    return true;
 }
 
 bool vmm_framebuffer_mapped(void)
