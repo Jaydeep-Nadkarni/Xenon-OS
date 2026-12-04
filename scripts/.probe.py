@@ -8,10 +8,14 @@ with QemuVM(iso, accel="kvm") as vm:
     vm.start()
     vm.wait_for(r"xenon> $", timeout=30)
     for c in cmds:
-        print("=====", c)
-        try:
-            print(vm.command(c, timeout=60))
-        except Exception as e:  # show what we have on timeout/panic
-            print("EXCEPTION", e)
-            print(vm.output()[-3000:])
+        print("=====", c, flush=True)
+        if c.startswith("fault"):
+            start = vm.mark()
+            vm.send(c + "\r")
+            try:
+                vm.wait_for(r"System halted\.", timeout=15, since=start)
+            except Exception as e:
+                print("EXCEPTION", e)
+            print(vm.output()[start:], flush=True)
             break
+        print(vm.command(c, timeout=60), flush=True)

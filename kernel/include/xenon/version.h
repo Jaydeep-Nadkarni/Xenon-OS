@@ -10,8 +10,8 @@
 #define XENON_VERSION_MAJOR 0
 #define XENON_VERSION_MINOR 2
 #define XENON_VERSION_PATCH 0
-#define XENON_VERSION       "0.2.0"
-#define XENON_MILESTONE     "V0.2 CPU and Interrupts"
+#define XENON_VERSION       "0.3.0"
+#define XENON_MILESTONE     "V0.3 Memory Management"
 #define XENON_ARCH          "x86_64"
 
 #if defined(XENON_DEBUG) && XENON_DEBUG
