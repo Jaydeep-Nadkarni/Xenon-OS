@@ -66,3 +66,64 @@ enum memmap_status memmap_analyze(const struct memmap_region *regions, size_t n,
     }
     return MEMMAP_OK;
 }
+
+static bool type_in(uint32_t type, uint32_t mask)
+{
+    return type < 32 && ((mask >> type) & 1u);
+}
+
+/* base + length, clipped at 2^64 - 1 (the map may not be validated yet). */
+static uint64_t region_end(const struct memmap_region *r)
+{
+    return r->length > UINT64_MAX - r->base ? UINT64_MAX : r->base + r->length;
+}
+
+bool memmap_overlaps(const struct memmap_region *regions, size_t n, uint64_t base,
+                     uint64_t size, uint32_t type_mask)
+{
+    if (size == 0)
+        return false;
+    uint64_t end = size > UINT64_MAX - base ? UINT64_MAX : base + size;
+    for (size_t i = 0; i < n; i++) {
+        const struct memmap_region *r = &regions[i];
+        if (r->length != 0 && type_in(r->type, type_mask) && base < region_end(r) &&
+            r->base < end)
+            return true;
+    }
+    return false;
+}
+
+bool memmap_next_clear(const struct memmap_region *regions, size_t n, uint32_t block_mask,
+                       uint64_t align, uint64_t *start, uint64_t end, uint64_t *stop)
+{
+    if (align == 0 || (align & (align - 1)) != 0)
+        return false;
+    uint64_t cur = *start;
+    /* Each pass either finds a clear stretch or moves cur strictly forward. */
+    while (cur < end) {
+        uint64_t skip_to = cur, next = end;
+        for (size_t i = 0; i < n; i++) {
+            const struct memmap_region *r = &regions[i];
+            if (r->length == 0 || !type_in(r->type, block_mask))
+                continue;
+            uint64_t lo = r->base & ~(align - 1);
+            uint64_t e = region_end(r);
+            uint64_t hi = e > UINT64_MAX - (align - 1) ? UINT64_MAX
+                                                       : (e + align - 1) & ~(align - 1);
+            if (lo <= cur && cur < hi) {
+                if (hi > skip_to)
+                    skip_to = hi;
+            } else if (lo > cur && lo < next) {
+                next = lo;
+            }
+        }
+        if (skip_to > cur) {
+            cur = skip_to;
+            continue;
+        }
+        *start = cur;
+        *stop = next;
+        return true;
+    }
+    return false;
+}
