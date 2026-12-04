@@ -19,7 +19,8 @@ INPUT_SRCS  := test_input.c $(ROOT)/kernel/drivers/kbd_set1.c \
 MEMMAP_SRCS := test_memmap.c $(ROOT)/kernel/core/memmap.c $(ROOT)/kernel/core/clock.c
 ACPI_SRCS   := test_acpi.c $(ROOT)/kernel/core/acpi.c $(ROOT)/kernel/core/madt.c
 TIMER_SRCS  := test_timer.c $(ROOT)/kernel/core/timer.c
-PMM_SRCS    := test_pmm.c $(ROOT)/kernel/lib/bitmap.c $(ROOT)/kernel/mm/pmm.c
+PMM_SRCS    := test_pmm.c $(ROOT)/kernel/lib/bitmap.c $(ROOT)/kernel/mm/pmm.c \
+               $(ROOT)/kernel/core/memmap.c
 PAGING_SRCS := test_paging.c $(ROOT)/kernel/arch/x86_64/paging.c
 SLAB_SRCS   := test_slab.c $(ROOT)/kernel/mm/slab.c
 
