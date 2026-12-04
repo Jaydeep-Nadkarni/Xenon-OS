@@ -314,6 +314,7 @@ Maintain:
 - `docs/architecture.md`: architecture and subsystem boundaries.
 - `docs/roadmap.md`: milestone progress.
 - `docs/benchmarks.md`: benchmark methodology and results.
+- `docs/security.md`: threat model, security reviews and their findings.
 - `docs/decisions/`: significant architecture decisions.
 
 Update documentation whenever implementation changes make it inaccurate.
@@ -448,6 +449,11 @@ record before/after numbers in `docs/benchmarks.md`.
 - **W^X holds.** The kernel image is mapped per section, and its frames are
   deliberately not in the direct map, so no writable alias of its code
   exists. New mappings default to NX; ask for `VM_EXEC` explicitly.
+- **Never trust the memory map to be well formed.** Where entries overlap,
+  "reserved wins": the direct map and the frame bitmap skip any page a
+  non-RAM entry claims (`memmap_next_clear`). `physmap_map(PHYSMAP_MMIO)`
+  refuses ranges that overlap RAM (`MEMMAP_RAM_TYPES`), because device
+  addresses come from firmware tables. See `docs/security.md`.
 - **The PAT is the kernel's:** 0 WB, 3 UC, 5 WC (`mmu.c`). Use the
   `VM_CACHE_*` flags, never raw PCD/PWT bits.
 - **Frame 0 is never allocated,** so physical address 0 means "no frame".
