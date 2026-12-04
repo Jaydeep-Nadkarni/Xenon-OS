@@ -8,14 +8,17 @@
  *  3. Descriptor tables: from here on a CPU exception is reported with a
  *     register dump instead of resetting the machine.
  *  4. CPU state check: confirm the entry contract before relying on it.
- *  5. Interrupt controllers and the timer (needs the TSC frequency).
- *  6. Framebuffer + console: the screen replays the early log on attach.
- *  7. Input devices route their IRQs; then interrupts are enabled and the
+ *  5. Memory: frame allocator, the kernel's own page tables, the heap;
+ *     then move to a guarded kernel stack and reclaim bootloader memory.
+ *     From here on nothing refers to bootloader-owned memory.
+ *  6. Interrupt controllers and the timer (needs the TSC frequency, and
+ *     the VMM for MMIO mappings).
+ *  7. Framebuffer + console: the screen replays the early log on attach.
+ *  8. Input devices route their IRQs; then interrupts are enabled and the
  *     shell runs.
  *
- * Interrupts stay disabled until step 7, so every handler's device state
- * is set up before its first interrupt can arrive. Nothing here allocates
- * memory; all state is static.
+ * Interrupts stay disabled until step 8, so every handler's device state
+ * is set up before its first interrupt can arrive.
  */
 #include <arch/cpu.h>
 #include <xenon/bootinfo.h>
@@ -29,11 +32,13 @@
 #include <xenon/irq.h>
 #include <xenon/kernel.h>
 #include <xenon/log.h>
+#include <xenon/mm.h>
 #include <xenon/panic.h>
 #include <xenon/shell.h>
 #include <xenon/splash.h>
 #include <xenon/units.h>
 #include <xenon/version.h>
+#include <xenon/vmm.h>
 
 static struct framebuffer primary_fb;
 
@@ -45,6 +50,7 @@ enum boot_phase {
     PHASE_EARLY_LOG,    /* serial init + first log lines */
     PHASE_BOOTINFO,     /* bootloader response validation */
     PHASE_CPU,          /* descriptor tables, CPU checks, clock, memory summary */
+    PHASE_MEMORY,       /* frame allocator, page tables, heap, stack, reclaim */
     PHASE_INTERRUPTS,   /* ACPI, PIC, LAPIC, I/O APIC */
     PHASE_TIMER,        /* LAPIC timer calibration against the TSC */
     PHASE_FB_DRAW,      /* splash + console clear (pixel fill) */
@@ -53,7 +59,8 @@ enum boot_phase {
     PHASE_COUNT
 };
 static const char *const phase_names[PHASE_COUNT] = {
-    "early-log", "bootinfo", "cpu", "interrupts", "timer", "fb-draw", "log-replay", "input",
+    "early-log", "bootinfo", "cpu", "memory", "interrupts", "timer", "fb-draw", "log-replay",
+    "input",
 };
 static uint64_t phase_end[PHASE_COUNT];
 
@@ -103,6 +110,10 @@ static void init_display(void)
     const struct boot_info *bi = bootinfo();
     if (!bi->has_framebuffer) {
         log_warn("No framebuffer provided; continuing with serial console only");
+        return;
+    }
+    if (!vmm_framebuffer_mapped()) {
+        log_warn("Framebuffer could not be mapped; continuing with serial console only");
         return;
     }
     enum fb_status st = fb_init(&primary_fb, &bi->framebuffer);
@@ -167,9 +178,13 @@ static void report_timing(void)
                  (unsigned long long)(bi->loader_exec_us - bi->loader_init_us));
 }
 
+static bool serial_detected;
+static void kernel_main_continue(void);
+
 void kernel_main(uint64_t entry_ticks)
 {
     bool serial_ok = serial_init();
+    serial_detected = serial_ok;
     if (serial_ok)
         serial_write(XENON_NAME "\n" XENON_TAGLINE "\n\n",
                      sizeof(XENON_NAME "\n" XENON_TAGLINE "\n\n") - 1);
@@ -193,15 +208,27 @@ void kernel_main(uint64_t entry_ticks)
     init_clock(entry_ticks);
     report_memory();
     phase_done(PHASE_CPU);
+
+    mm_init();
+    mm_run_on_kernel_stack(kernel_main_continue);
+}
+
+/* Runs on the kernel's own stack; the bootloader's stack is gone. */
+static void kernel_main_continue(void)
+{
+    const struct boot_info *bi = bootinfo();
+    mm_reclaim_bootloader();
+    phase_done(PHASE_MEMORY);
+
     arch_interrupts_init(bi);
     phase_done(PHASE_INTERRUPTS);
     arch_timer_init(clock_frequency_hz());
     phase_done(PHASE_TIMER);
     init_display();
     phase_done(PHASE_DISPLAY);
-    if (!serial_ok)
+    if (!serial_detected)
         log_warn("Serial port COM1 not detected; logging to screen only");
-    init_input(serial_ok);
+    init_input(serial_detected);
     phase_done(PHASE_INPUT);
 
     arch_irq_enable();
