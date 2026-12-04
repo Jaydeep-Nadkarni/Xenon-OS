@@ -17,6 +17,7 @@
 #include <xenon/irq.h>
 #include <xenon/kernel.h>
 #include <xenon/line_editor.h>
+#include <xenon/memdiag.h>
 #include <xenon/panic.h>
 #include <xenon/shell.h>
 #include <xenon/string.h>
@@ -39,6 +40,8 @@ static void cmd_clear(int argc, char **argv);
 static void cmd_info(int argc, char **argv);
 static void cmd_version(int argc, char **argv);
 static void cmd_meminfo(int argc, char **argv);
+static void cmd_memtest(int argc, char **argv);
+static void cmd_membench(int argc, char **argv);
 static void cmd_reboot(int argc, char **argv);
 static void cmd_panic(int argc, char **argv);
 static void cmd_irqinfo(int argc, char **argv);
@@ -50,12 +53,14 @@ static const struct command commands[] = {
     { "clear",   "clear",           "Clear the screen",                          cmd_clear },
     { "info",    "info",            "Show CPU, firmware, display and boot info", cmd_info },
     { "version", "version",         "Show kernel version and build",             cmd_version },
-    { "meminfo", "meminfo",         "Show the physical memory map",              cmd_meminfo },
+    { "meminfo", "meminfo",         "Show the memory map, allocators and heap",  cmd_meminfo },
+    { "memtest", "memtest",         "Self-test the memory allocators",           cmd_memtest },
+    { "membench", "membench",       "Measure allocation and free latency",       cmd_membench },
     { "irqinfo", "irqinfo",         "Show interrupt controllers, timer and counts", cmd_irqinfo },
     { "irqbench", "irqbench",       "Measure interrupt entry/exit and EOI cost", cmd_irqbench },
     { "reboot",  "reboot",          "Reset the machine",                         cmd_reboot },
     { "panic",   "panic [message]", "Trigger a kernel panic (diagnostics)",      cmd_panic },
-    { "fault",   "fault <kind>",    "Raise a CPU exception: bp de ud gp pf df",  cmd_fault },
+    { "fault",   "fault <kind>",    "Raise a CPU exception (diagnostics)",       cmd_fault },
 };
 
 /* ---- output helpers ---- */
@@ -287,9 +292,25 @@ static void cmd_meminfo(int argc, char **argv)
     console_puts(", bss ");
     print_bytes(k.bss);
     console_puts(")\n");
-    console_set_color(THEME_DIM);
-    console_puts("  No physical memory manager yet (V0.3): usable RAM is not allocated.\n");
-    console_reset_color();
+
+    heading("Memory manager");
+    memdiag_report();
+}
+
+static void cmd_memtest(int argc, char **argv)
+{
+    (void)argc;
+    (void)argv;
+    heading("Memory self-test");
+    memdiag_selftest();
+}
+
+static void cmd_membench(int argc, char **argv)
+{
+    (void)argc;
+    (void)argv;
+    heading("Memory benchmark");
+    memdiag_benchmark();
 }
 
 static void cmd_reboot(int argc, char **argv)

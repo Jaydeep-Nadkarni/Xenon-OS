@@ -3,13 +3,16 @@
  * XENON OS — CPU exception handling.
  *
  * #BP (INT3) is reported and execution resumes after the instruction; it
- * exercises the full interrupt return path. Every other exception is fatal
- * in V0.2: nothing can be recovered yet (no demand paging, no user mode),
+ * exercises the full interrupt return path. Every other exception is
+ * fatal: nothing can be recovered yet (no demand paging, no user mode),
  * so the handler panics with the exception, error code and a full register
- * dump on serial and screen.
+ * dump on serial and screen. For #PF and #DF the dump also says what the
+ * VMM knows about the faulting address (CR2) and, for #DF, the stack.
  *
  * #DF, NMI and #MC run on dedicated IST stacks (gdt.c), so they are
- * reported even if the faulting code exhausted or corrupted its stack.
+ * reported even if the faulting code exhausted or corrupted its stack. A
+ * kernel stack overflow hits the stack's guard page; the #PF cannot be
+ * delivered on the same stack, so it escalates to #DF.
  */
 #include <stdint.h>
 #include <arch/cpu.h>
@@ -18,6 +21,7 @@
 #include <xenon/log.h>
 #include <xenon/panic.h>
 #include <xenon/string.h>
+#include <xenon/vmm.h>
 
 static const char *const names[VEC_EXCEPTION_COUNT] = {
     [0] = "#DE divide error",
@@ -53,8 +57,8 @@ const char *exception_name(uint64_t vector)
     return "reserved exception";
 }
 
-/* Space for the register dump: 9 lines of at most ~80 characters. */
-#define DUMP_SIZE 1024
+/* Space for the register dump: 10 lines of ~80 characters plus two VMM descriptions. */
+#define DUMP_SIZE 1536
 
 static size_t dump_registers(char *buf, size_t size, const struct interrupt_frame *f,
                              uint64_t cr2)
@@ -87,6 +91,18 @@ static size_t dump_registers(char *buf, size_t size, const struct interrupt_fram
              (e & 4) ? "user" : "kernel", (e & 8) ? ", reserved bit set" : "",
              (e & 0x20) ? ", protection key" : "");
     }
+    if (f->vector == 14 || f->vector == 8) {
+        DUMP("CR2 address: ");
+        if (n < size)
+            n += vmm_describe(cr2, buf + n, size - n);
+        DUMP("\n");
+    }
+    if (f->vector == 8) {
+        DUMP("Stack (RSP): ");
+        if (n < size)
+            n += vmm_describe(f->rsp, buf + n, size - n);
+        DUMP("\n");
+    }
 #undef DUMP
     return n;
 }
@@ -115,7 +131,27 @@ void exception_handle(struct interrupt_frame *frame)
  * under Limine base revision 6; the kernel lives in the higher half). */
 #define UNMAPPED_ADDRESS 0x0000000000dead00ull
 
-static const char *const fault_kinds[] = { "bp", "de", "ud", "gp", "pf", "df" };
+static const char *const fault_kinds[] = { "bp", "de", "ud", "gp", "pf", "df", "so", "wp", "nx" };
+
+/* "wp": a read-only object in .rodata. "nx": a RET instruction in .data. */
+static const volatile uint32_t rodata_target = 0x600dc0deu;
+static volatile uint8_t data_code[16] = { 0xc3 };
+
+/*
+ * "so": recurse with a 512-byte frame until the stack's guard page is hit.
+ * The depth limit only exists so the compiler cannot prove the recursion
+ * infinite; it is never reached.
+ */
+static volatile uint64_t overflow_limit = UINT64_MAX;
+
+__attribute__((noinline)) static uint64_t overflow_stack(uint64_t depth)
+{
+    volatile uint8_t pad[512];
+    pad[0] = (uint8_t)depth;
+    if (depth >= overflow_limit)
+        return pad[0];
+    return overflow_stack(depth + 1) + pad[0];
+}
 
 const char *arch_fault_kinds(size_t index)
 {
@@ -139,6 +175,13 @@ bool arch_trigger_fault(const char *kind)
                          : : : "rax", "memory");
     } else if (strcmp(kind, "pf") == 0) {
         __asm__ volatile("movq (%0), %%rax" : : "r"(UNMAPPED_ADDRESS) : "rax", "memory");
+    } else if (strcmp(kind, "so") == 0) {
+        overflow_stack(0);
+    } else if (strcmp(kind, "wp") == 0) {
+        /* A store through asm: writing a const object from C would be UB. */
+        __asm__ volatile("movl $1, (%0)" : : "r"(&rodata_target) : "memory");
+    } else if (strcmp(kind, "nx") == 0) {
+        __asm__ volatile("call *%0" : : "r"(data_code) : "memory");
     } else if (strcmp(kind, "df") == 0) {
         /*
          * Point RSP at a non-canonical address and push: the push raises

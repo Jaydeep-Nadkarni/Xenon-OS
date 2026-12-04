@@ -20,9 +20,12 @@ MEMMAP_SRCS := test_memmap.c $(ROOT)/kernel/core/memmap.c $(ROOT)/kernel/core/cl
 ACPI_SRCS   := test_acpi.c $(ROOT)/kernel/core/acpi.c $(ROOT)/kernel/core/madt.c
 TIMER_SRCS  := test_timer.c $(ROOT)/kernel/core/timer.c
 PMM_SRCS    := test_pmm.c $(ROOT)/kernel/lib/bitmap.c $(ROOT)/kernel/mm/pmm.c
+PAGING_SRCS := test_paging.c $(ROOT)/kernel/arch/x86_64/paging.c
+SLAB_SRCS   := test_slab.c $(ROOT)/kernel/mm/slab.c
 
 TEST_BINS := $(OUT)/test_format $(OUT)/test_string $(OUT)/test_input $(OUT)/test_memmap \
-             $(OUT)/test_acpi $(OUT)/test_timer $(OUT)/test_pmm
+             $(OUT)/test_acpi $(OUT)/test_timer $(OUT)/test_pmm \
+             $(OUT)/test_paging $(OUT)/test_slab
 
 .PHONY: all run clean
 all: run
@@ -53,6 +56,14 @@ $(OUT)/test_timer: $(TIMER_SRCS) test.h | $(OUT)
 $(OUT)/test_pmm: $(PMM_SRCS) test.h | $(OUT)
 	@echo "  HOSTCC  $@"
 	@$(HOSTCC) $(CFLAGS) $(PMM_SRCS) -o $@
+
+$(OUT)/test_paging: $(PAGING_SRCS) test.h | $(OUT)
+	@echo "  HOSTCC  $@"
+	@$(HOSTCC) $(CFLAGS) $(PAGING_SRCS) -o $@
+
+$(OUT)/test_slab: $(SLAB_SRCS) test.h | $(OUT)
+	@echo "  HOSTCC  $@"
+	@$(HOSTCC) $(CFLAGS) $(SLAB_SRCS) -o $@
 
 # Kernel string functions are renamed to xn_* so they never shadow libc's.
 $(OUT)/kstring.o: $(ROOT)/kernel/lib/string.c string_rename.h | $(OUT)

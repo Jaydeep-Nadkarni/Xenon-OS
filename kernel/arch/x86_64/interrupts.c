@@ -4,7 +4,8 @@
  *
  * Sequence:
  *  1. GDT/TSS and IDT, so CPU exceptions are reported from here on.
- *  2. The physical-mapping window, for MMIO and firmware tables.
+ *  2. (Before this file runs: the VMM, which maps MMIO and firmware
+ *     tables through physmap_map.)
  *  3. ACPI: RSDP -> XSDT/RSDT -> MADT.
  *  4. Legacy PIC remapped and masked; local APIC enabled; every I/O APIC
  *     pin masked.
@@ -15,7 +16,6 @@
 #include <stdint.h>
 #include <arch/apic.h>
 #include <arch/cpu.h>
-#include <arch/fixmap.h>
 #include <arch/interrupts.h>
 #include <xenon/acpi.h>
 #include <xenon/clock.h>
@@ -51,9 +51,6 @@ void arch_interrupts_init(const struct boot_info *bi)
 {
     struct cpu_info cpu;
     arch_cpu_identify(&cpu);
-    struct arch_boot_state st;
-    arch_check_boot_state(&cpu, &st);
-    fixmap_init(bi, st.paging_levels, cpu.phys_addr_bits);
 
     if (!bi->has_rsdp)
         panic("bootloader provided no ACPI RSDP; interrupt routing needs the MADT");
@@ -167,8 +164,6 @@ void arch_irq_report(void)
     }
     kprintf("  Timer            LAPIC periodic, %u Hz, input %llu Hz, count %u\n", timer.hz,
             (unsigned long long)timer.rate_hz, timer.period_count);
-    kprintf("  Physmap window   %zu of %zu slots in use\n", physmap_slots_used(),
-            physmap_slots_total());
     kprintf("  Vector  Source             Count\n");
     kprintf("  0x%02x    timer              %llu\n", VEC_LAPIC_TIMER,
             (unsigned long long)vector_count(VEC_LAPIC_TIMER));
