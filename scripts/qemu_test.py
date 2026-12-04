@@ -158,9 +158,14 @@ class Suite:
             # Every key press and release is one scancode byte and one IRQ.
             self.check("irqinfo: keyboard interrupts counted (press + release per key)",
                        kbd is not None and int(kbd.group(1)) >= 2 * len("version\nHeLp\n"), out)
+            # One serial interrupt may drain several bytes (QEMU delivers
+            # host input in chunks), so check that the count grows rather
+            # than expecting one interrupt per byte.
             com = re.search(r"IRQ 4\s+COM1\s+(\d+)", out)
+            com_after = re.search(r"IRQ 4\s+COM1\s+(\d+)", vm.command("irqinfo"))
             self.check("irqinfo: serial interrupts counted",
-                       com is not None and int(com.group(1)) > 50, out)
+                       com is not None and com_after is not None and int(com.group(1)) > 0
+                       and int(com_after.group(1)) > int(com.group(1)), out)
 
             self.check_interrupts(vm, "bios")
 

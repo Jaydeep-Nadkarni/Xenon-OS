@@ -11,22 +11,22 @@ Engineered for Speed.
 [XENON] CPU: 12th Gen Intel(R) Core(TM) i3-1215U
 [XENON] CPU state verified: long mode, 4-level paging, WP, NX
 [XENON] warning: TSC is not invariant; timings may drift with frequency scaling
-[XENON] TSC frequency: 2497887 kHz (from bootloader)
+[XENON] TSC frequency: 2504234 kHz (from bootloader)
 [XENON] Memory map: 18 entries, 510.2 MiB usable
 [XENON] ACPI: revision 0, RSDT with 5 tables, OEM 'BOCHS '
 [XENON] MADT: 2 CPUs (2 enabled), 1 I/O APIC, 5 ISA overrides, 1 NMI
 [XENON] Legacy 8259 PIC remapped to 0x20 and masked
 [XENON] Local APIC: id 0, version 0x14, 6 LVT entries, xAPIC at 0x00000000fee00000
 [XENON] I/O APIC: id 0, version 0x11, GSI 0-23, at 0x00000000fec00000
-[XENON] Timer: LAPIC periodic at 100 Hz (input 62948 kHz after /16, spread 3196 ppm)
+[XENON] Timer: LAPIC periodic at 100 Hz (input 62736 kHz after /16, spread 15 ppm)
 [XENON] Framebuffer initialized: 1280x800, 32 bpp, 156x40 text console
 [XENON] IRQ 1 (keyboard) -> GSI 1, edge active-high, vector 0x31
 [XENON] Keyboard: PS/2 controller detected (IRQ 1)
 [XENON] IRQ 4 (COM1) -> GSI 4, edge active-high, vector 0x34
 [XENON] Interrupts enabled
-[XENON] Kernel initialization complete in 44711 us.
-[XENON] Init phases (us): early-log 2527 bootinfo 35 cpu 11733 interrupts 6399 timer 7413 fb-draw 5765 log-replay 3747 input 6695
-[XENON] Bootloader: 236471 us (init -> kernel entry)
+[XENON] Kernel initialization complete in 36848 us.
+[XENON] Init phases (us): early-log 2601 bootinfo 20 cpu 8911 interrupts 6322 timer 8087 fb-draw 5587 log-replay 1495 input 3159
+[XENON] Bootloader: 154155 us (init -> kernel entry)
 [XENON] XENON OS successfully booted.
 Type 'help' for a list of commands.
 xenon> panic integration test

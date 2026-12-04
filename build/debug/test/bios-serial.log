@@ -11,22 +11,22 @@ Engineered for Speed.
 [XENON] CPU: 12th Gen Intel(R) Core(TM) i3-1215U
 [XENON] CPU state verified: long mode, 4-level paging, WP, NX
 [XENON] warning: TSC is not invariant; timings may drift with frequency scaling
-[XENON] TSC frequency: 2499203 kHz (from bootloader)
+[XENON] TSC frequency: 2494422 kHz (from bootloader)
 [XENON] Memory map: 18 entries, 510.2 MiB usable
 [XENON] ACPI: revision 0, RSDT with 5 tables, OEM 'BOCHS '
 [XENON] MADT: 2 CPUs (2 enabled), 1 I/O APIC, 5 ISA overrides, 1 NMI
 [XENON] Legacy 8259 PIC remapped to 0x20 and masked
 [XENON] Local APIC: id 0, version 0x14, 6 LVT entries, xAPIC at 0x00000000fee00000
 [XENON] I/O APIC: id 0, version 0x11, GSI 0-23, at 0x00000000fec00000
-[XENON] Timer: LAPIC periodic at 100 Hz (input 63052 kHz after /16, spread 6147 ppm)
+[XENON] Timer: LAPIC periodic at 100 Hz (input 62506 kHz after /16, spread 1162 ppm)
 [XENON] Framebuffer initialized: 1280x800, 32 bpp, 156x40 text console
 [XENON] IRQ 1 (keyboard) -> GSI 1, edge active-high, vector 0x31
 [XENON] Keyboard: PS/2 controller detected (IRQ 1)
 [XENON] IRQ 4 (COM1) -> GSI 4, edge active-high, vector 0x34
 [XENON] Interrupts enabled
-[XENON] Kernel initialization complete in 54833 us.
-[XENON] Init phases (us): early-log 3808 bootinfo 34 cpu 11808 interrupts 11611 timer 8433 fb-draw 10962 log-replay 2510 input 4853
-[XENON] Bootloader: 261521 us (init -> kernel entry)
+[XENON] Kernel initialization complete in 35842 us.
+[XENON] Init phases (us): early-log 2239 bootinfo 17 cpu 8925 interrupts 6247 timer 7606 fb-draw 5386 log-replay 1769 input 3165
+[XENON] Bootloader: 130493 us (init -> kernel entry)
 [XENON] XENON OS successfully booted.
 Type 'help' for a list of commands.
 xenon> help
@@ -62,10 +62,10 @@ System information
   Keyboard       PS/2 (i8042, IRQ 1)
   HHDM offset    0xffff800000000000
   Kernel base    phys 0x000000001ff54000, virt 0xffffffff80000000
-  Boot date      2026-12-02 18:45:12 UTC (RTC)
-  TSC frequency  2499.203 MHz
-  Uptime         1.843 s since kernel entry
-  Loader time    261.521 ms (Limine init -> kernel entry)
+  Boot date      2026-12-02 18:54:23 UTC (RTC)
+  TSC frequency  2494.422 MHz
+  Uptime         0.666 s since kernel entry
+  Loader time    130.493 ms (Limine init -> kernel entry)
 xenon> meminfo
 Physical memory map
   Base                Length              Size        Type
@@ -150,52 +150,67 @@ xenon> irqinfo
 Interrupts
   Local APIC       id 0, version 0x14, xAPIC at 0x00000000fee00000
   I/O APIC         id 0, GSI 0-23, at 0x00000000fec00000
-  Timer            LAPIC periodic, 100 Hz, input 63052418 Hz, count 630524
+  Timer            LAPIC periodic, 100 Hz, input 62506343 Hz, count 625063
   Physmap window   3 of 512 slots in use
   Vector  Source             Count
-  0xe0    timer              266
+  0xe0    timer              149
   0x31    IRQ 1  keyboard    30
-  0x34    IRQ 4  COM1        49
+  0x34    IRQ 4  COM1        45
   0xfe    LAPIC error        0 (ESR 0x0)
   0xff    spurious           0
-  Timer uptime   267 ticks = 2.670 s
-  TSC uptime     2.739 s
+  Timer uptime   149 ticks = 1.490 s
+  TSC uptime     1.529 s
   Input dropped  serial 0, keyboard 0 bytes
 xenon> irqinfo
 Interrupts
   Local APIC       id 0, version 0x14, xAPIC at 0x00000000fee00000
   I/O APIC         id 0, GSI 0-23, at 0x00000000fec00000
-  Timer            LAPIC periodic, 100 Hz, input 63052418 Hz, count 630524
+  Timer            LAPIC periodic, 100 Hz, input 62506343 Hz, count 625063
   Physmap window   3 of 512 slots in use
   Vector  Source             Count
-  0xe0    timer              269
+  0xe0    timer              152
   0x31    IRQ 1  keyboard    30
-  0x34    IRQ 4  COM1        57
+  0x34    IRQ 4  COM1        53
   0xfe    LAPIC error        0 (ESR 0x0)
   0xff    spurious           0
-  Timer uptime   270 ticks = 2.700 s
-  TSC uptime     2.768 s
+  Timer uptime   153 ticks = 1.530 s
+  TSC uptime     1.565 s
   Input dropped  serial 0, keyboard 0 bytes
 xenon> irqinfo
 Interrupts
   Local APIC       id 0, version 0x14, xAPIC at 0x00000000fee00000
   I/O APIC         id 0, GSI 0-23, at 0x00000000fec00000
-  Timer            LAPIC periodic, 100 Hz, input 63052418 Hz, count 630524
+  Timer            LAPIC periodic, 100 Hz, input 62506343 Hz, count 625063
   Physmap window   3 of 512 slots in use
   Vector  Source             Count
-  0xe0    timer              570
+  0xe0    timer              155
   0x31    IRQ 1  keyboard    30
-  0x34    IRQ 4  COM1        65
+  0x34    IRQ 4  COM1        60
   0xfe    LAPIC error        0 (ESR 0x0)
   0xff    spurious           0
-  Timer uptime   571 ticks = 5.710 s
-  TSC uptime     5.802 s
+  Timer uptime   155 ticks = 1.550 s
+  TSC uptime     1.585 s
+  Input dropped  serial 0, keyboard 0 bytes
+xenon> irqinfo
+Interrupts
+  Local APIC       id 0, version 0x14, xAPIC at 0x00000000fee00000
+  I/O APIC         id 0, GSI 0-23, at 0x00000000fec00000
+  Timer            LAPIC periodic, 100 Hz, input 62506343 Hz, count 625063
+  Physmap window   3 of 512 slots in use
+  Vector  Source             Count
+  0xe0    timer              458
+  0x31    IRQ 1  keyboard    30
+  0x34    IRQ 4  COM1        68
+  0xfe    LAPIC error        0 (ESR 0x0)
+  0xff    spurious           0
+  Timer uptime   459 ticks = 4.590 s
+  TSC uptime     4.635 s
   Input dropped  serial 0, keyboard 0 bytes
 xenon> irqbench
 Interrupt micro-benchmark
   Median of 7 rounds x 1000 operations, interrupts masked:
-  INT round trip (dispatch)  532 TSC ticks (212 ns)
-  LAPIC EOI write            12273 TSC ticks (4910 ns)
+  INT round trip (dispatch)  508 TSC ticks (203 ns)
+  LAPIC EOI write            11409 TSC ticks (4573 ns)
 xenon> fault bp
 [XENON] Breakpoint (#BP) at 0xffffffff80001833; resuming
 Resumed after the exception.

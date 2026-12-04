@@ -347,9 +347,9 @@ At the end of each milestone, report:
 
 ## 14. Current Implementation State
 
-**Completed milestone:** V0.1 Bootable Foundation, finished 2026-12-02 and
-verified in QEMU under BIOS and UEFI. Next: V0.2 CPU and Interrupts. See
-`docs/roadmap.md`.
+**Completed milestones:** V0.1 Bootable Foundation (2026-12-02) and V0.2 CPU
+and Interrupts (2026-12-03), both verified in QEMU under BIOS and UEFI.
+Next: V0.3 Memory Management. See `docs/roadmap.md`.
 
 ### Environment facts
 
@@ -405,6 +405,36 @@ record before/after numbers in `docs/benchmarks.md`.
 - **No dynamic allocation exists yet.** Static buffers are sized and
   documented, and an overflow is reported instead of being silently
   truncated.
+
+### Invariants established in V0.2 (keep them)
+
+- **Interrupts stay disabled until the end of `kernel_main` init.** Every
+  device's state must be ready before its IRQ is unmasked and before `STI`.
+- **Interrupt handlers never log or print.** The console and logger are not
+  interrupt-safe. Handlers move bytes into `xenon/ringbuf.h` rings and count
+  events; normal context does the rest.
+- **Edge-triggered sources must be drained after routing.** A byte that is
+  already pending never produces an edge (see `ps2kbd_init`).
+- **The vector map lives in `arch/interrupts.h`.** Allocate new vectors
+  there; `vector_register` panics on a collision.
+- **Device MMIO and firmware tables go through `physmap_map`.** The HHDM
+  does not cover them under base revision 6. Use `PHYSMAP_MMIO` (UC) for
+  registers and `PHYSMAP_READONLY` for tables.
+- **APIC details stay in `arch/`.** Generic code uses `xenon/irq.h`
+  (`irq_install_isa`), and ACPI parsing stays free of hardware access and
+  logging, so it remains host-testable.
+- **The idle loop is `CLI; check rings; STI; HLT`.** Never use a bare `HLT`
+  after checking with interrupts enabled; that loses wakeups.
+- **The ISR stubs are exactly 16 bytes per vector.** `isr.S` uses `.org`, so
+  an oversized stub fails the build.
+- **Tests:** integration tests check the new boot lines in order, every
+  `fault` kind, the tick rate against the TSC, and idle CPU below 25 %.
+
+### Shell edit gotcha (this environment)
+
+- When writing Python edit scripts through a Bash heredoc, `\n` and `\0`
+  escapes can lose a level of escaping. Prefer the Edit/Write tools, or
+  write the script to a file with raw strings.
 
 ---
 

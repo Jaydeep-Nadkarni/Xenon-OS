@@ -16,6 +16,9 @@ the ISO and records:
 | Init phases | Kernel | The same interval, split at phase boundaries (see `kernel/core/main.c`) |
 | Bootloader | Limine performance response | `exec_usec − init_usec`: Limine init to kernel entry |
 | Wall to prompt | Host | QEMU process start to the shell prompt on serial. Includes QEMU startup, SeaBIOS and Limine |
+| Idle host CPU (V0.2+) | Host | QEMU process user+system CPU time (`/proc/<pid>/stat`) over 3 s while the shell sits at its prompt, as a fraction of one core. Separate boots (`--idle-boots`, default 5) |
+| INT round trip (V0.2+) | Kernel (`irqbench`) | `INT 0xF0` to an empty handler and back, through the full stub + dispatcher path; interrupts masked; median of 7 rounds × 1000 |
+| LAPIC EOI write (V0.2+) | Kernel (`irqbench`) | One write to the EOI register with nothing in service; same method |
 
 **Statistics:** median, p90 (nearest-rank), min and max over N boots.
 
@@ -25,7 +28,7 @@ the ISO and records:
 **Memory:** from the kernel's `meminfo` command, which uses the real Limine
 memory map and the linker's section symbols.
 
-## Environment (baseline 2026-12-02)
+## Environment (V0.1 baseline 2026-12-02; unchanged for V0.2 on 2026-12-03)
 
 | Item | Value |
 |---|---|
@@ -38,6 +41,112 @@ memory map and the linker's section symbols.
 | Compiler | x86_64-elf-gcc 15.3.0, binutils 2.46.1 |
 | Release flags | `-O2`, freestanding, no SSE, `-mcmodel=kernel`, `--gc-sections` |
 | Debug flags | `-Og -g`, otherwise identical |
+
+## Baseline: V0.2 (2026-12-03; 20 boots + 5 idle boots per configuration)
+
+Same environment as V0.1 (below). Commands: `make BUILD=release bench`,
+`make bench`.
+
+### Release build
+
+| Metric | Median | p90 | Min | Max | V0.1 median |
+|---|---:|---:|---:|---:|---:|
+| Kernel init | 39.8 ms | 42.6 ms | 33.7 ms | 45.7 ms | 19.0 ms |
+| ↳ early-log | 2.7 ms | 3.5 ms | 2.2 ms | 4.9 ms | 3.2 ms |
+| ↳ bootinfo | 0.023 ms | 0.030 ms | 0.018 ms | 0.044 ms | 0.024 ms |
+| ↳ cpu (GDT/TSS/IDT, CPU checks, clock, memory summary + log lines) | 10.0 ms | 11.4 ms | 7.6 ms | 13.0 ms | 7.0 ms |
+| ↳ interrupts (window, ACPI, MADT, PIC, LAPIC, I/O APIC + log lines) | 7.2 ms | 8.2 ms | 5.4 ms | 10.4 ms | — |
+| ↳ timer (LAPIC calibration, 3 × 2 ms, + log line) | 8.0 ms | 8.6 ms | 7.4 ms | 9.5 ms | — |
+| ↳ fb-draw | 5.9 ms | 6.6 ms | 5.4 ms | 7.6 ms | 6.1 ms |
+| ↳ log-replay | 1.5 ms | 1.6 ms | 1.1 ms | 3.1 ms | 1.4 ms |
+| ↳ input (i8042 config, IRQ 1 + IRQ 4 routing + log lines) | 3.2 ms | 3.8 ms | 2.8 ms | 4.9 ms | 0.9 ms |
+| Bootloader | 155.4 ms | 164.5 ms | 132.1 ms | 364.3 ms | 161.7 ms |
+| Wall time to prompt | 486.8 ms | 508.8 ms | 440.2 ms | 678.6 ms | 479.5 ms |
+| **Idle host CPU** (5 boots × 3 s) | **2.7 %** | 3.0 % | 2.0 % | 3.0 % | **100 %** |
+| INT round trip, `irqbench` (5 boots) | 326 ns | 444 ns | 213 ns | 444 ns | — |
+| LAPIC EOI write, `irqbench` (5 boots) | 6409 ns | 7359 ns | 5700 ns | 7359 ns | — |
+
+The V0.1 idle figure was measured the same way on the saved V0.1 release
+ISO: 100.0 %, 100.0 % and 99.6 % on three boots. V0.2 on the same three-boot
+method gave 2.3 % each time.
+
+### Debug build
+
+| Metric | Median | p90 | Min | Max |
+|---|---:|---:|---:|---:|
+| Kernel init | 39.8 ms | 44.2 ms | 37.7 ms | 47.9 ms |
+| Bootloader | 159.2 ms | 188.6 ms | 139.9 ms | 207.7 ms |
+| Wall time to prompt | 493.0 ms | 552.4 ms | 455.5 ms | 609.9 ms |
+| Idle host CPU | 2.3 % | 2.7 % | 2.3 % | 2.7 % |
+| INT round trip | 233 ns | 308 ns | 217 ns | 308 ns |
+| LAPIC EOI write | 5918 ns | 6592 ns | 5048 ns | 6592 ns |
+
+### Timer accuracy
+
+- **Calibrated rate:** KVM's LAPIC timer runs from a nominal 1 GHz clock, so
+  62,500 kHz after the divide-by-16. Eight release boots with 2 ms windows
+  measured 62,508–62,521 kHz on seven boots and 62,892 kHz (+0.6 %) on one.
+  Sample spreads were 104–5,967 ppm.
+- **Window size experiment.** The same eight-boot test with 1 ms windows gave
+  62,382–62,617 kHz, with spreads up to 15,955 ppm. Hence the 2 ms windows,
+  at a cost of 3 ms more boot time.
+- **Tick rate against the TSC** (integration test, ticks over about 4 s
+  compared with TSC time):
+
+  | Build | BIOS | UEFI |
+  |---|---:|---:|
+  | Release | 0.9967 | 0.9934 |
+  | Debug | 1.0000 | 0.9918 |
+
+  Wall time comes from the TSC, so this affects only the tick heartbeat.
+
+### Image size
+
+| | Release | Debug | V0.1 release |
+|---|---:|---:|---:|
+| `.text` | 38,653 B | 37,597 B | 21,143 B |
+| `.rodata` | 13,552 B | 12,496 B | 7,920 B |
+| `.limine_requests` | 784 B | 784 B | 720 B |
+| `.bss` | 124,624 B | 124,752 B | 65,171 B |
+| Loaded file bytes (`PT_LOAD` filesz) | 52,989 B | 50,877 B | 29,783 B |
+| Loaded memory (`PT_LOAD` memsz) | 177,613 B | 175,629 B | 94,954 B |
+| `xenon.elf` on disk | 74,592 B | 253,160 B | 47,496 B |
+| ISO | 4,853,760 B | 4,855,808 B | 4,827,136 B |
+
+**Text growth.** `.text` includes 4 KiB of interrupt stubs (256 × 16 B).
+
+**`.bss` growth (+59 KiB):**
+- IST stacks: 32 KiB.
+- Physical-mapping window page tables: 8 KiB.
+- Vector table: 8 KiB.
+- IDT: 4 KiB.
+- MADT copy: about 1.5 KiB.
+- Exception dump buffer and input rings: about 1.5 KiB.
+
+### Analysis
+
+- **Idle CPU is the intended win.** The polled V0.1 shell kept one host core
+  at 100 %. V0.2 halts between interrupts. What remains, about 2–3 % of a
+  core, is QEMU's own overhead plus 100 timer interrupts per second.
+- **Kernel init doubled (+20.8 ms median),** for two causes:
+  - The timer calibration takes 6 ms by design (3 × 2 ms).
+  - The boot log grew by 12 lines, 758 bytes, about 710 of them new. At
+    about 10 µs per serial byte under nested KVM (V0.1 analysis), that
+    accounts for roughly 7 ms. This is an estimate from the measured
+    per-byte cost, not a separate measurement.
+  - The remainder is the framebuffer drawing those lines, i8042
+    configuration polling, and port I/O to the PIC.
+  
+  On real hardware the serial cost is wire-bound instead (about 87 µs per
+  byte at 115200 baud).
+- **The EOI write is about 20× a whole software-interrupt round trip.** An
+  xAPIC EOI is an MMIO write, so every one is a nested VM exit (5–7 µs). At
+  100 Hz this costs about 0.06 % of a CPU. It matters only once interrupt
+  rates are high. It makes x2APIC (an MSR write, often accelerated) the first
+  candidate to measure, not to assume.
+- **Not measured:** hardware interrupt latency (device assertion → handler).
+  It needs an external reference, such as a self-IPI or a timestamped
+  one-shot timer, and is planned with the scheduler work.
 
 ## Baseline: V0.1 (20 boots per configuration)
 
