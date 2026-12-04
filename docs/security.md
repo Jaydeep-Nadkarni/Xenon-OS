@@ -45,6 +45,18 @@ they are unit-tested on the host under ASan and UBSan.
 - The new tests fail against the code before the fixes: 12 failures in
   `test_pmm` (bitmap placed on the kernel image; frame 0 and the bitmap
   freed), and a UBSan abort in `test_format` (`INT_MIN` negation).
+- No change on well-formed maps: the release builds before the fixes
+  (`76892b7`) and after were booted in the same QEMU configuration. The
+  direct map and the frame counts are identical (BIOS: 515.2 MiB in
+  255 × 2 MiB pages, 130,889 frames managed and 130,857 free; UEFI:
+  509.5 MiB in 246 × 2 MiB pages, 129,419 managed and 129,378 free), and no
+  device mapping is refused. Under UEFI the count of frames reclaimed from
+  the bootloader varies from boot to boot in both builds (9,743–9,746),
+  because the firmware's memory map shifts by a page; the managed and free
+  counts do not.
+- Verification gate passed: `make clean && make`, `make test` (unit and
+  108/108 integration checks), and the release build with 108/108
+  integration checks.
 - **Not tested end to end:** QEMU cannot be given a malformed MADT or
   memory map without a custom firmware, so fixes 1 and 3 are covered by
   unit tests of their helpers and by review, not by an integration test.
