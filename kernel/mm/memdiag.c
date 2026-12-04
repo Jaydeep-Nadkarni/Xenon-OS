@@ -92,7 +92,7 @@ static unsigned errors;
 
 static void report_step(const char *name, unsigned errors_before)
 {
-    kprintf("  %-34s", name);
+    kprintf("  %-38s", name);
     bool ok = errors == errors_before;
     console_set_color(ok ? THEME_OK : THEME_ERROR);
     kprintf("%s\n", ok ? "ok" : "FAILED");

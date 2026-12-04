@@ -8,6 +8,9 @@ Boots the ISO under QEMU and verifies, end to end:
   * reboot (QEMU runs with -no-reboot, so a reset makes it exit),
   * panic handling (serial + screen, CPU halted afterwards),
   * CPU exceptions (#DE #UD #GP #PF #DF): register dump, IST stack, halt,
+  * memory protection: stack guard page, W^X (.rodata write, .data execute),
+    each fault naming the region the VMM finds the address in,
+  * the memory managers: memtest self-test, no leaks across runs, membench,
   * interrupts: timer rate against the TSC, IRQ counts, idle CPU use,
     breakpoint resume,
   * UEFI boot via OVMF,
@@ -43,6 +46,14 @@ BOOT_SEQUENCE = [
     r"\[XENON\] IDT loaded: 256 vectors",
     r"\[XENON\] CPU state verified: long mode",
     r"\[XENON\] Memory map: \d+ entries, [\d.]+ MiB usable",
+    r"\[XENON\] Frame allocator: [\d.]+ MiB managed, [\d.]+ MiB free \(bitmap [\d.]+ KiB at "
+    r"0x[0-9a-f]+\)",
+    r"\[XENON\] Paging: kernel page tables active \(4-level, direct map [\d.]+ MiB, \d+ x 2 MiB "
+    r"pages\)",
+    r"\[XENON\] Kernel image mapped W\^X: text R-X, rodata R--, data RW-, NX; PAT ",
+    r"\[XENON\] Heap: slab allocator ready \(7 size classes, 16-1024 bytes",
+    r"\[XENON\] Kernel stack: 64 KiB at 0xffffffffc[0-9a-f]+, guard page below",
+    r"\[XENON\] Reclaimed [\d.]+ (KiB|MiB) of bootloader memory \(\d+ frames\)",
     r"\[XENON\] ACPI: revision \d+, (RSDT|XSDT) with \d+ tables",
     r"\[XENON\] MADT: 2 CPUs \(2 enabled\), 1 I/O APIC, \d+ ISA overrides, \d+ NMI",
     r"\[XENON\] Legacy 8259 PIC remapped to 0x20 and masked",
@@ -119,11 +130,11 @@ class Suite:
             out = vm.command("help")
             self.check("help: lists all commands",
                        all(c in out for c in ("help", "clear", "info", "version",
-                                              "meminfo", "irqinfo", "irqbench", "reboot",
-                                              "panic", "fault")), out)
+                                              "meminfo", "memtest", "membench", "irqinfo",
+                                              "irqbench", "reboot", "panic", "fault")), out)
             out = vm.command("version")
-            self.check("version: shows 0.2.0 and compiler",
-                       "XENON OS 0.2.0" in out and "GCC 15.3.0" in out, out)
+            self.check("version: shows 0.3.0 and compiler",
+                       "XENON OS 0.3.0" in out and "GCC 15.3.0" in out, out)
             out = vm.command("info")
             self.check("info: CPU, firmware, framebuffer, TSC, uptime",
                        all(k in out for k in ("CPU", "Firmware", "BIOS", "Framebuffer",
@@ -133,6 +144,12 @@ class Suite:
             self.check("meminfo: map, totals, kernel image",
                        all(k in out for k in ("Physical memory map", "Usable",
                                               "Totals by type", "Kernel image")), out)
+            self.check("meminfo: frame allocator, page tables, stack, heap caches",
+                       all(k in out for k in ("Memory manager", "Frame bitmap", "Page tables",
+                                              "Kernel virtual", "guard page below",
+                                              "W^X kernel image, NX", "kmalloc-16",
+                                              "kmalloc-1024", "Large kmalloc")), out)
+            self.check_memory(vm, "bios")
             out = vm.command("frobnicate now")
             self.check("unknown command reported", "unknown command: frobnicate" in out, out)
             out = vm.command("   ")
@@ -147,7 +164,7 @@ class Suite:
             # Same shell over the emulated PS/2 keyboard (QMP send-key).
             start = vm.mark()
             vm.send_keys("version\n")
-            vm.wait_for(r"XENON OS 0\.2\.0[\s\S]*" + PROMPT, timeout=10, since=start)
+            vm.wait_for(r"XENON OS 0\.3\.0[\s\S]*" + PROMPT, timeout=10, since=start)
             self.check("ps/2 keyboard: typed 'version' runs the command", True)
             start = vm.mark()
             vm.send_keys("HeLp\n")
@@ -190,6 +207,26 @@ class Suite:
         finally:
             self.save_log(vm, "bios")
             vm.stop()
+
+    def check_memory(self, vm, name):
+        """memtest twice (the second run must not grow metadata), membench."""
+        runs = []
+        for i in range(2):
+            out = vm.command("memtest", timeout=60)
+            steps = re.findall(r"^  (\S.*?)\s+(ok|FAILED)\s*$", out, re.M)
+            free = re.search(r"free frames (\d+) -> (\d+)", out)
+            runs.append(free)
+            self.check(f"{name}: memtest run {i + 1} passes all {len(steps)} checks",
+                       "memtest: PASS" in out and len(steps) == 7
+                       and all(s[1] == "ok" for s in steps), out)
+        self.check(f"{name}: memtest leaves free memory unchanged on a warm run",
+                   runs[1] is not None and runs[1].group(1) == runs[1].group(2),
+                   runs[1].group(0) if runs[1] else "no free-frame line")
+        out = vm.command("membench", timeout=120)
+        rows = re.findall(r"^  (frame|frames|kmalloc|vmm_alloc)\b.*?\s(\d+\.\d)\s+(\d+\.\d)\s*$",
+                          out, re.M)
+        self.check(f"{name}: membench reports 8 operations", len(rows) == 8
+                   and "membench: done" in out and "incomplete" not in out, out)
 
     def check_interrupts(self, vm, name):
         """Timer rate against the TSC, idle CPU, irqbench, breakpoint resume."""
@@ -237,10 +274,28 @@ class Suite:
             "gp": ("#GP", r"CPU exception 13 \(#GP general protection\), error code 0x0", None),
             "pf": ("#PF", r"CPU exception 14 \(#PF page fault\), error code 0x0",
                    r"CR2 0000000000dead00[\s\S]*page fault: non-present page on read"
-                   r" in kernel mode"),
+                   r" in kernel mode[\s\S]*CR2 address: lower half \(user space; nothing is "
+                   r"mapped there\); not mapped"),
             "df": ("#DF", r"CPU exception 8 \(#DF double fault\), error code 0x0",
                    r"RSP 8000000000000000"),
+            # Kernel stack overflow: the #PF on the guard page cannot be
+            # delivered on the same stack, so it escalates to #DF (IST1).
+            "so": ("#DF", r"CPU exception 8 \(#DF double fault\), error code 0x0",
+                   r"CR2 address: guard page below 'kernel stack' \(0xffffffffc[0-9a-f]+-"
+                   r"0xffffffffc[0-9a-f]+\): overflow of that area; not mapped"),
+            # W^X: a write to .rodata and a jump into .data are both refused.
+            "wp": ("#PF", r"CPU exception 14 \(#PF page fault\), error code 0x3",
+                   r"page fault: protection violation on write in kernel mode[\s\S]*"
+                   r"CR2 address: kernel \.rodata \(read-only\); mapped: 4 KiB page -> "
+                   r"0x[0-9a-f]+, R- NX, write-back"),
+            "nx": ("#PF", r"CPU exception 14 \(#PF page fault\), error code 0x11",
+                   r"page fault: protection violation on instruction fetch in kernel mode"
+                   r"[\s\S]*CR2 address: kernel \.data \(read/write\); mapped: 4 KiB page -> "
+                   r"0x[0-9a-f]+, RW NX, write-back"),
         }
+        details = {"pf": "CR2 and decoded error", "df": "IST stack used",
+                   "so": "guard page named as the fault address",
+                   "wp": "write refused, .rodata named", "nx": "execute refused, .data named"}
         for kind, (label, headline, extra) in expected.items():
             print(f"[exception] fault {kind}")
             vm = self.vm("bios")
@@ -257,8 +312,7 @@ class Suite:
                             r"RAX [0-9a-f]{16}", r"R15 [0-9a-f]{16}", r"CR3 [0-9a-f]{16}"))
                 self.check(f"fault {kind}: register dump present", dump, out)
                 if extra:
-                    detail = "CR2 and decoded error" if kind == "pf" else "IST stack used"
-                    self.check(f"fault {kind}: {detail}", re.search(extra, out) is not None,
+                    self.check(f"fault {kind}: {details[kind]}", re.search(extra, out) is not None,
                                out)
                 if kind == "pf":
                     img = vm.screendump(os.path.join(self.args.out, "fault-pf.ppm"))
@@ -331,8 +385,9 @@ class Suite:
             self.check("uefi: info works", "UEFI (64-bit)" in out, out)
             start = vm.mark()
             vm.send_keys("version\n")
-            vm.wait_for(r"XENON OS 0\.2\.0[\s\S]*" + PROMPT, timeout=10, since=start)
+            vm.wait_for(r"XENON OS 0\.3\.0[\s\S]*" + PROMPT, timeout=10, since=start)
             self.check("uefi: ps/2 keyboard works (IRQ 1)", True)
+            self.check_memory(vm, "uefi")
             self.check_interrupts(vm, "uefi")
         finally:
             self.save_log(vm, "uefi")

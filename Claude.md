@@ -347,9 +347,10 @@ At the end of each milestone, report:
 
 ## 14. Current Implementation State
 
-**Completed milestones:** V0.1 Bootable Foundation (2026-12-02) and V0.2 CPU
-and Interrupts (2026-12-03), both verified in QEMU under BIOS and UEFI.
-Next: V0.3 Memory Management. See `docs/roadmap.md`.
+**Completed milestones:** V0.1 Bootable Foundation (2026-12-02), V0.2 CPU
+and Interrupts (2026-12-03) and V0.3 Memory Management (2026-12-04), all
+verified in QEMU under BIOS and UEFI. Next: V0.4 Scheduling. See
+`docs/roadmap.md`.
 
 ### Environment facts
 
@@ -402,9 +403,9 @@ record before/after numbers in `docs/benchmarks.md`.
 - **Pure logic lives apart from hardware access,** so it gets host unit
   tests. Examples: `kbd_set1.c`, `line_editor.c`, `memmap.c`, `format.c`,
   `units.c`.
-- **No dynamic allocation exists yet.** Static buffers are sized and
-  documented, and an overflow is reported instead of being silently
-  truncated.
+- **Static buffers are sized and documented,** and an overflow is reported
+  instead of being silently truncated. (Dynamic allocation arrived in V0.3;
+  see below.)
 
 ### Invariants established in V0.2 (keep them)
 
@@ -430,11 +431,46 @@ record before/after numbers in `docs/benchmarks.md`.
 - **Tests:** integration tests check the new boot lines in order, every
   `fault` kind, the tick rate against the TSC, and idle CPU below 25 %.
 
+### Invariants established in V0.3 (keep them)
+
+- **Boot order is fixed:**
+  `mm_init` (frame allocator → page tables → heap), then
+  `mm_run_on_kernel_stack`, then `mm_reclaim_bootloader`, then everything
+  else. After reclaim, nothing may touch bootloader memory: Limine
+  responses, its stack or its page tables. Debug builds poison it with
+  0xA5.
+- **The kernel runs on its own page tables.** The direct map uses Limine's
+  HHDM offset but covers only usable and bootloader-reclaimable RAM, plus
+  the framebuffer (WC). Device MMIO and firmware tables still go through
+  `physmap_map`, which is now backed by the kernel virtual area
+  (0xffffffffc0000000, 256 MiB).
+- **W^X holds.** The kernel image is mapped per section, and its frames are
+  deliberately not in the direct map, so no writable alias of its code
+  exists. New mappings default to NX; ask for `VM_EXEC` explicitly.
+- **The PAT is the kernel's:** 0 WB, 3 UC, 5 WC (`mmu.c`). Use the
+  `VM_CACHE_*` flags, never raw PCD/PWT bits.
+- **Frame 0 is never allocated,** so physical address 0 means "no frame".
+  `page_free_phys` panics on a double free or a foreign range.
+- **Page-table, frame-bitmap and slab logic stay pure.** `paging.c`,
+  `pmm.c`, `slab.c` and `bitmap.c` are host-tested; only `mmu.c`, `mm.c`
+  and `vmm.c` touch CR3, the PAT or the direct map.
+- **No allocation in interrupt handlers.** No allocator is interrupt-safe
+  or SMP-safe until V0.4 adds locking.
+- **`kmalloc` always returns 16-byte-aligned memory.** Sizes above 1024
+  bytes are page-backed. `kfree` panics on pointers it did not hand out.
+- **Stacks come from `vmm_alloc`,** which puts a guard page below. A stack
+  overflow becomes a #DF that names the area.
+- **Tests:** `memtest` must pass twice in a row with no frame leaked on the
+  warm run. The `fault so/wp/nx` checks prove the guard page and W^X.
+
 ### Shell edit gotcha (this environment)
 
 - When writing Python edit scripts through a Bash heredoc, `\n` and `\0`
   escapes can lose a level of escaping. Prefer the Edit/Write tools, or
   write the script to a file with raw strings.
+- `QemuVM` starts QEMU in `__enter__`. Do not call `start()` again inside a
+  `with` block: that launches a second VM. Put scratch probe scripts in the
+  session scratchpad, not in `scripts/`.
 
 ---
 
