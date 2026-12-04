@@ -173,7 +173,8 @@ verified.
   - the memory managers: `memtest` passes twice with no leak, `meminfo`
     and `membench` report;
   - interrupts: tick rate against the TSC, keyboard and serial IRQ counts,
-    no LAPIC errors, idle host CPU below 25 % of a core;
+    no LAPIC errors, idle host CPU below 25 % of a core, serial input echoed
+    from the halted shell with a median below 3 ms;
   - UEFI boot, including PS/2 input, the interrupt checks and `memtest`;
   - 5 repeated unattended boots.
 - **Artefacts:** screenshots and serial logs go to `build/<config>/test/`.

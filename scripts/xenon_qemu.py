@@ -40,6 +40,11 @@ class QemuVM:
         self.qmp_file = None
         self._buf = bytearray()
         self._lock = threading.Lock()
+        # Signalled by the reader thread on every chunk and at EOF, so
+        # wait_for returns as soon as the output arrives. Polling with a
+        # sleep would add up to one poll interval to every measured latency.
+        self._cond = threading.Condition(self._lock)
+        self._eof = False
         self._reader = None
         self.start_time = None
 
@@ -75,10 +80,13 @@ class QemuVM:
     def _read_loop(self):
         while True:
             chunk = self.proc.stdout.read1(4096)
-            if not chunk:
-                return
-            with self._lock:
+            with self._cond:
+                if not chunk:
+                    self._eof = True
+                    self._cond.notify_all()
+                    return
                 self._buf += chunk
+                self._cond.notify_all()
 
     def _connect_qmp(self, timeout=10.0):
         deadline = time.monotonic() + timeout
@@ -155,17 +163,21 @@ class QemuVM:
         """Wait until `pattern` (regex) appears after offset `since`."""
         rx = re.compile(pattern)
         deadline = time.monotonic() + timeout
-        while True:
-            with self._lock:
+        with self._cond:
+            while True:
                 text = self._buf[since:].decode("utf-8", errors="replace")
-            m = rx.search(text)
-            if m:
-                return m
-            if time.monotonic() > deadline:
-                raise QemuError(f"timeout waiting for {pattern!r}; output since mark:\n{text[-2000:]}")
-            if self.proc.poll() is not None:
-                raise QemuError(f"QEMU exited while waiting for {pattern!r}:\n{text[-2000:]}")
-            time.sleep(0.01)
+                m = rx.search(text)
+                if m:
+                    return m
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise QemuError(f"timeout waiting for {pattern!r}; output since mark:\n"
+                                    f"{text[-2000:]}")
+                # EOF means the reader has drained everything QEMU wrote, so
+                # output printed just before an exit is still matched.
+                if self._eof:
+                    raise QemuError(f"QEMU exited while waiting for {pattern!r}:\n{text[-2000:]}")
+                self._cond.wait(left)
 
     def send(self, text):
         self.proc.stdin.write(text.encode())

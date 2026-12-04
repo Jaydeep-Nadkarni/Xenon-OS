@@ -429,7 +429,8 @@ record before/after numbers in `docs/benchmarks.md`.
 - **The ISR stubs are exactly 16 bytes per vector.** `isr.S` uses `.org`, so
   an oversized stub fails the build.
 - **Tests:** integration tests check the new boot lines in order, every
-  `fault` kind, the tick rate against the TSC, and idle CPU below 25 %.
+  `fault` kind, the tick rate against the TSC, idle CPU below 25 %, and a
+  serial echo median below 3 ms (measured 1.0–1.2 ms by the test).
 
 ### Invariants established in V0.3 (keep them)
 
@@ -471,6 +472,9 @@ record before/after numbers in `docs/benchmarks.md`.
 - `QemuVM` starts QEMU in `__enter__`. Do not call `start()` again inside a
   `with` block: that launches a second VM. Put scratch probe scripts in the
   session scratchpad, not in `scripts/`.
+- `QemuVM.wait_for` is event-driven: the reader thread signals a condition
+  variable. Do not reintroduce sleep-polling. A 10 ms poll once made a
+  0.6 ms serial echo look like 10 ms (see `docs/benchmarks.md`).
 
 ---
 
