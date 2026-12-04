@@ -19,6 +19,7 @@ the ISO and records:
 | Idle host CPU (V0.2+) | Host | QEMU process user+system CPU time (`/proc/<pid>/stat`) over 3 s while the shell sits at its prompt, as a fraction of one core. Separate boots (`--idle-boots`, default 5) |
 | INT round trip (V0.2+) | Kernel (`irqbench`) | `INT 0xF0` to an empty handler and back, through the full stub + dispatcher path; interrupts masked; median of 7 rounds × 1000 |
 | LAPIC EOI write (V0.2+) | Kernel (`irqbench`) | One write to the EOI register with nothing in service; same method |
+| Allocator cost (V0.3+) | Kernel (`membench`) | Per-operation alloc and free cost for each row: a batch of allocations, then frees in the same order, timed with the TSC; median of 9 rounds per boot. Separate boots (`--mem-boots`, default 3) |
 
 **Statistics:** median, p90 (nearest-rank), min and max over N boots.
 
@@ -28,7 +29,7 @@ the ISO and records:
 **Memory:** from the kernel's `meminfo` command, which uses the real Limine
 memory map and the linker's section symbols.
 
-## Environment (V0.1 baseline 2026-12-02; unchanged for V0.2 on 2026-12-03)
+## Environment (V0.1 baseline 2026-12-02; unchanged for V0.2 and V0.3)
 
 | Item | Value |
 |---|---|
@@ -41,6 +42,141 @@ memory map and the linker's section symbols.
 | Compiler | x86_64-elf-gcc 15.3.0, binutils 2.46.1 |
 | Release flags | `-O2`, freestanding, no SSE, `-mcmodel=kernel`, `--gc-sections` |
 | Debug flags | `-Og -g`, otherwise identical |
+
+## Baseline: V0.3 (2026-12-04)
+
+Same environment as V0.1. Commands: `make BUILD=release bench` (20 boots,
+5 idle boots, 3 `membench` boots), plus the A/B runs described below.
+
+### The host was slower on this day
+
+The full release bench gave a kernel-init median of **62.1 ms**, against
+39.8 ms recorded for V0.2 the day before. Every phase was slower, not just
+the new one, and so was the bootloader (155 → 215 ms), which the kernel has
+no part in. To separate host drift from real cost, the V0.2 release build
+(commit `adc79c8`) was rebuilt and benchmarked alternately with V0.3 in one
+session: 10 boots each, V0.2 → V0.3 → V0.2 → V0.3.
+
+| Release, median | V0.2 run 1 | V0.3 run 1 | V0.2 run 2 | V0.3 run 2 |
+|---|---:|---:|---:|---:|
+| Kernel init | 54.8 ms | 57.8 ms | 47.6 ms | 60.6 ms |
+| ↳ early-log | 5.4 ms | 3.6 ms | 3.7 ms | 4.4 ms |
+| ↳ cpu | 13.3 ms | 12.4 ms | 10.4 ms | 12.2 ms |
+| ↳ **memory (new)** | — | **11.7 ms** | — | **11.8 ms** |
+| ↳ interrupts | 8.3 ms | 8.6 ms | 8.4 ms | 7.6 ms |
+| ↳ timer | 7.9 ms | 8.5 ms | 8.2 ms | 8.1 ms |
+| ↳ fb-draw | 8.2 ms | 7.2 ms | 8.1 ms | 8.4 ms |
+| ↳ log-replay | 1.9 ms | 2.0 ms | 1.8 ms | 2.3 ms |
+| ↳ input | 6.1 ms | 4.0 ms | 4.4 ms | 4.1 ms |
+| Bootloader | 192.3 ms | 208.4 ms | 162.3 ms | 250.8 ms |
+
+**Reading:** V0.3 adds the memory phase, about 12 ms. The other phases match
+V0.2 within run-to-run noise, which is several ms under nested KVM. The rest
+of the gap to the 2026-12-03 numbers is the host, since V0.2 itself measured
+47.6–54.8 ms on this day.
+
+### Release build (full bench, 20 boots)
+
+| Metric | Median | p90 | Min | Max |
+|---|---:|---:|---:|---:|
+| Kernel init | 62.1 ms | 69.7 ms | 52.5 ms | 85.0 ms |
+| ↳ early-log | 3.4 ms | 6.1 ms | 2.7 ms | 9.2 ms |
+| ↳ bootinfo | 0.035 ms | 0.062 ms | 0.022 ms | 0.139 ms |
+| ↳ cpu | 12.3 ms | 16.1 ms | 8.6 ms | 27.6 ms |
+| ↳ memory (frame allocator, page tables, PAT, CR3 switch, heap, stack switch, reclaim + 6 log lines) | 12.1 ms | 13.9 ms | 9.5 ms | 18.4 ms |
+| ↳ interrupts | 8.9 ms | 11.2 ms | 6.7 ms | 12.9 ms |
+| ↳ timer | 8.6 ms | 9.7 ms | 7.5 ms | 10.2 ms |
+| ↳ fb-draw | 7.7 ms | 9.0 ms | 6.5 ms | 10.4 ms |
+| ↳ log-replay | 1.9 ms | 2.7 ms | 1.6 ms | 5.8 ms |
+| ↳ input | 4.0 ms | 6.0 ms | 3.0 ms | 10.2 ms |
+| Bootloader | 215.0 ms | 249.5 ms | 187.6 ms | 439.7 ms |
+| Wall time to prompt | 576.0 ms | 677.3 ms | 499.6 ms | 804.3 ms |
+| Idle host CPU (5 boots × 3 s) | 2.7 % | 2.7 % | 2.3 % | 2.7 % |
+| INT round trip, `irqbench` | 302 ns | 439 ns | 263 ns | 439 ns |
+| LAPIC EOI write, `irqbench` | 7633 ns | 18178 ns | 6086 ns | 18178 ns |
+
+### Allocator cost, `membench` (release, 3 boots)
+
+Per operation, in ns. "med", "min" and "max" are taken over the three boots'
+medians.
+
+| Operation | Batch | Alloc med | min | max | Free med | min | max |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| frame 4 KiB | 4096 | 10.2 | 9.5 | 11.4 | 16.9 | 16.2 | 23.6 |
+| frames 2 MiB aligned | 32 | 170.4 | 123.2 | 214.4 | 87.5 | 62.2 | 118.5 |
+| kmalloc 16 | 4096 | 5.2 | 5.2 | 7.4 | 5.7 | 5.7 | 10.2 |
+| kmalloc 64 | 4096 | 5.7 | 5.6 | 10.4 | 6.6 | 6.4 | 11.6 |
+| kmalloc 256 | 4096 | 6.9 | 6.8 | 13.6 | 7.9 | 7.8 | 13.4 |
+| kmalloc 1024 | 4096 | 14.9 | 9.8 | 21.9 | 20.8 | 12.7 | 26.4 |
+| kmalloc 4000 (whole pages) | 1024 | 18.7 | 15.0 | 20.0 | 29.6 | 19.7 | 52.6 |
+| vmm_alloc 16 pages | 16 | 28,904 | 27,849 | 32,176 | 2,337 | 2,270 | 2,461 |
+
+Debug builds are much slower on free, by design: they poison every freed
+object and walk the slab's free list to catch double frees.
+
+### Memory overhead (release, fresh boot, from `meminfo`)
+
+| Item | Value |
+|---|---:|
+| Frames managed | 130,889 (511.3 MiB) |
+| Frames in use after boot | 32: 12 page-table frames, 4 frame-bitmap frames (16 KiB), 16 kernel-stack frames (64 KiB) |
+| Frame bitmap | 16 KiB for 511 MiB (1 bit per 4 KiB frame, 0.003 %) |
+| Direct map | 515.2 MiB with 255 × 2 MiB pages; the rest in 4 KiB pages |
+| Bootloader memory reclaimed | 279 frames (1.1 MiB) |
+| Kernel virtual area | 20 of 65,536 pages reserved: kernel stack 16 + guard 1, firmware/MMIO 3 |
+
+Slab payload efficiency (one 4 KiB page per slab, header on the page):
+
+| Class | 16 | 32 | 64 | 128 | 256 | 512 | 1024 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Objects per slab | 253 | 126 | 63 | 31 | 15 | 7 | 3 |
+| Payload | 98.8 % | 98.4 % | 98.4 % | 96.9 % | 93.8 % | 87.5 % | 75.0 % |
+
+### Image size
+
+| | Release | Debug | V0.2 release |
+|---|---:|---:|---:|
+| `.text` | 60,331 B | 58,139 B | 38,653 B |
+| `.rodata` | 18,520 B | 17,240 B | 13,552 B |
+| `.limine_requests` | 784 B | 784 B | 784 B |
+| `.data` | 40 B | 40 B | — |
+| `.bss` | 124,184 B | 124,312 B | 124,624 B |
+| Loaded file bytes (`PT_LOAD` filesz) | 79,675 B | 76,203 B | 52,989 B |
+| Loaded memory (`PT_LOAD` memsz) | 203,883 B | 200,539 B | 177,613 B |
+| `xenon.elf` on disk | 111,248 B | 376,080 B | 74,592 B |
+| ISO | 4,886,528 B | 4,888,576 B | 4,853,760 B |
+
+`.text` grew by 21.7 KiB for the frame allocator, paging, VMM, slab
+allocator and the memory diagnostics. `.bss` shrank slightly: the V0.2
+mapping window's 8 KiB of page tables is gone, and the kernel virtual area's
+8 KiB bitmap took its place.
+
+### Analysis
+
+- **The memory phase costs about 12 ms, not the 1–2 ms first estimated.**
+  It prints 6 log lines totalling 520 bytes. At the 10–20 µs per serial
+  byte seen in earlier baselines, that is roughly 5–10 ms. This is an
+  estimate from the per-byte cost, not a separate measurement. The rest
+  is not broken down yet: building the page tables, programming the PAT
+  (two `WBINVD` and a `WRMSR`, all VM exits), the pre-switch translation
+  check, the CR3 switch and the reclaim. A per-step breakdown is the first
+  thing to measure if boot time becomes a target.
+- **Allocation is cheap where it matters.** A 4 KiB frame costs about 10 ns
+  and a small `kmalloc` 5–7 ns. Both stay well below one nested VM exit
+  (several µs).
+- **`vmm_alloc` is dominated by zeroing.** 16 pages take about 29 µs, or
+  1.8 µs per page. `memset` in `kernel/lib/string.c` stores one byte at a
+  time, so zeroing 64 KiB is 65,536 stores, roughly 26 µs at 2.5 GHz. That
+  is an inference from the code and the totals, not a separate measurement.
+  A word-sized or `rep stosq` `memset` (no SSE in the kernel) is the obvious
+  candidate. Benchmark it before changing it.
+- **Aligned 2 MiB runs are the slowest frame path,** at 123–214 ns per
+  run. The bitmap search rounds each candidate up to the alignment, scans
+  the 512-frame run for a used frame, and resumes after the first one it
+  finds, so the cost depends on where free memory lies. This is the case a
+  buddy allocator would improve, if a workload needs it.
+- **Idle CPU, INT round trip and EOI cost are unchanged** from V0.2 within
+  noise.
 
 ## Baseline: V0.2 (2026-12-03; 20 boots + 5 idle boots per configuration)
 

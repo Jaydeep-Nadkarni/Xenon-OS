@@ -220,9 +220,10 @@ linker.ld, Makefile
 - **The timer is periodic at 100 Hz.** Calibration under nested
   virtualization can be off by up to about 1 %. Wall time is unaffected,
   because it comes from the TSC.
-- **Kernel init takes about 40 ms under nested KVM, against 19 ms in
-  V0.1.** The timer calibration and the serial boot log account for most of
-  it (see [benchmarks](docs/benchmarks.md)).
+- **Kernel init takes about 60 ms under nested KVM, against 19 ms in
+  V0.1.** The memory phase (about 12 ms), the timer calibration (6 ms) and
+  the serial boot log account for most of it. Host load shifts these numbers
+  by 10 ms or more from day to day (see [benchmarks](docs/benchmarks.md)).
 - **Keyboard support is narrow.** It is a PS/2 US-QWERTY layout. The i8042
   is configured but not reset or self-tested, and the mouse port is
   disabled. There is no USB keyboard support. Arrow keys, function keys,

@@ -303,7 +303,8 @@ class Suite:
                 self.boot(vm, f"fault-{kind}")
                 start = vm.mark()
                 vm.send(f"fault {kind}\r")
-                vm.wait_for(r"System halted\.", timeout=10, since=start)
+                # Include the line ending; see test_panic.
+                vm.wait_for(r"System halted\.\r\n", timeout=10, since=start)
                 out = vm.output()[start:]
                 self.check(f"fault {kind}: {label} reported with name and error code",
                            re.search(headline, out) is not None, out)
@@ -349,7 +350,10 @@ class Suite:
             self.boot(vm, "panic")
             start = vm.mark()
             vm.send("panic integration test\r")
-            vm.wait_for(r"System halted\.", timeout=10, since=start)
+            # Wait for the line ending too: the reader can deliver the text
+            # and its "\r\n" in separate chunks, and late bytes would look
+            # like output after the halt.
+            vm.wait_for(r"System halted\.\r\n", timeout=10, since=start)
             out = vm.output()[start:]
             self.check("panic: banner on serial", "*** KERNEL PANIC ***" in out, out)
             self.check("panic: message preserved", "panic: integration test" in out, out)
