@@ -12,7 +12,7 @@ Boots the ISO under QEMU and verifies, end to end:
     each fault naming the region the VMM finds the address in,
   * the memory managers: memtest self-test, no leaks across runs, membench,
   * interrupts: timer rate against the TSC, IRQ counts, idle CPU use,
-    breakpoint resume,
+    serial input echo latency from the halted shell, breakpoint resume,
   * UEFI boot via OVMF,
   * repeated unattended boots.
 
@@ -22,6 +22,7 @@ written to --out.
 import argparse
 import os
 import re
+import statistics
 import sys
 import time
 import traceback
@@ -254,6 +255,7 @@ class Suite:
             self.check(f"{name}: no LAPIC errors", b[2] == 0, str(b))
         self.check(f"{name}: idle shell halts the CPU ({idle * 100:.1f}% of a host core)",
                    idle < 0.25, f"{idle:.3f}")
+        self.check_echo_latency(vm, name)
         out = vm.command("irqbench", timeout=30)
         self.check(f"{name}: irqbench reports INT and EOI cost",
                    re.search(r"INT round trip \(dispatch\)\s+\d+ TSC ticks", out) is not None
@@ -265,6 +267,35 @@ class Suite:
         out = vm.command("fault nonsense")
         self.check(f"{name}: unknown fault kind rejected",
                    "usage: fault <kind>" in out and "df" in out, out)
+
+    def check_echo_latency(self, vm, name, rounds=50):
+        """Serial byte in -> echo out, from the idle (halted) shell.
+
+        The COM1 IRQ must wake the CPU at once. If input were only noticed
+        on timer ticks, latency would spread over 0-10 ms (median about
+        5 ms). Measured medians under nested KVM are 1.0-1.2 ms through this
+        harness, and 0.5-0.7 ms with per-chunk timestamps.
+        """
+        lat = []
+        try:
+            for i in range(rounds):
+                before = vm.mark()
+                t0 = time.perf_counter()
+                vm.send("a")
+                vm.wait_for(r"a", timeout=2, since=before)
+                lat.append((time.perf_counter() - t0) * 1000.0)
+                before = vm.mark()
+                vm.send("\x7f")                     # erase it again: echoes "\b \b"
+                vm.wait_for(r"\x08 \x08", timeout=2, since=before)
+                # Vary the arrival phase against the 10 ms timer tick.
+                time.sleep(0.002 + (i % 7) * 0.0013)
+        except QemuError as e:
+            self.check(f"{name}: serial input is echoed", False, str(e))
+            return
+        med = statistics.median(lat)
+        p90 = sorted(lat)[int(0.9 * (len(lat) - 1))]
+        self.check(f"{name}: serial echo is prompt (median {med:.2f} ms, p90 {p90:.2f} ms)",
+                   med < 3.0, f"{len(lat)} samples: {sorted(lat)}")
 
     def test_exceptions(self):
         """Each fatal exception kind: name, register dump, IST for #DF, halt."""

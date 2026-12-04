@@ -15,7 +15,8 @@ the ISO and records:
 | Kernel init | Kernel | TSC at `_start`'s first instruction to just before "successfully booted", converted with Limine's TSC frequency |
 | Init phases | Kernel | The same interval, split at phase boundaries (see `kernel/core/main.c`) |
 | Bootloader | Limine performance response | `exec_usec − init_usec`: Limine init to kernel entry |
-| Wall to prompt | Host | QEMU process start to the shell prompt on serial. Includes QEMU startup, SeaBIOS and Limine |
+| Wall to prompt | Host | QEMU process start to the shell prompt on serial. Includes QEMU startup, SeaBIOS and Limine. Until 2026-12-04 the harness polled serial output every 10 ms, so earlier figures carry 0–10 ms of polling delay (see the optimization log) |
+| Serial echo (2026-12-04+) | Host | `qemu_test.py` only, not `bench.py`: one byte written to QEMU's serial stdin until its echo is read back, from the idle (halted) shell; 50 samples per boot |
 | Idle host CPU (V0.2+) | Host | QEMU process user+system CPU time (`/proc/<pid>/stat`) over 3 s while the shell sits at its prompt, as a fraction of one core. Separate boots (`--idle-boots`, default 5) |
 | INT round trip (V0.2+) | Kernel (`irqbench`) | `INT 0xF0` to an empty handler and back, through the full stub + dispatcher path; interrupts masked; median of 7 rounds × 1000 |
 | LAPIC EOI write (V0.2+) | Kernel (`irqbench`) | One write to the EOI register with nothing in service; same method |
@@ -384,3 +385,52 @@ debug and release.
 **Not yet measured:** behaviour on physical hardware, where the UART really
 transmits at 115200 baud (≈87 µs per byte). There, serial logging would be
 wire-limited no matter how it is polled.
+
+### 2026-12-04 — Serial input "latency" was a harness artefact
+
+**Observation.** During V0.3, typed serial input seemed to be echoed about
+10 ms late, one timer tick, on both V0.2 and V0.3 builds. That would mean
+the COM1 interrupt was not waking the halted CPU, and input was picked up
+only on the next tick.
+
+**Method.** A probe timestamped each chunk of QEMU's serial output as the
+reader thread received it. It sent single bytes to the idle shell and timed
+their echo: `a` echoes 1 byte, DEL echoes `\b \b`. Arrival times were spread
+across the 10 ms tick. In the same VM it also timed the `a` echo through
+`QemuVM.wait_for`, the way the original observation was made. It also timed
+PS/2 input through QMP `send-key`, and a bare QMP round trip as a host floor.
+
+| Build | Serial `a` → echo (200) | Serial DEL → `\b \b` (200) | Same `a`, via `wait_for` (40) | PS/2 `a` via QMP (60) | QMP round trip alone (50) |
+|---|---:|---:|---:|---:|---:|
+| Release | 0.57 ms (p90 1.36, max 2.01) | 0.75 ms | **10.38 ms** (min 10.20) | 1.05 ms | 0.29 ms |
+| Debug | 0.51 ms (p90 1.29, max 1.99) | 0.65 ms | **10.36 ms** (min 10.18) | 2.12 ms | 0.61 ms |
+
+Values are medians unless noted; the sample count is in brackets. An earlier
+release run gave 0.71 ms for serial. `irqinfo` counted about one COM1
+interrupt per byte sent (405 for about 408 bytes).
+
+**Cause.** The cause was `QemuVM.wait_for` in `scripts/xenon_qemu.py`. It
+checked the output, then slept 10 ms between checks. The echo takes about
+0.6 ms, so the first check always missed it and the second came 10 ms
+later. The kernel was never involved: the COM1 IRQ wakes the halted CPU at
+once.
+
+**Change (test harness only, no kernel change).**
+- The reader thread now signals a condition variable on every chunk and at
+  EOF, and `wait_for` waits on it.
+- A latency measured through `wait_for` now includes only the wake-up of a
+  Python thread.
+- Every `vm.command()` in the test suite also returns up to 10 ms sooner.
+- `bench.py`'s "wall to prompt" loses the same 0–10 ms polling delay, so it
+  reads about 5 ms lower on average than in earlier baselines.
+
+**Regression check.** `qemu_test.py` now measures the serial echo on BIOS
+and UEFI, with 50 samples each, and fails if the median is 3 ms or more. If
+input were noticed only on timer ticks, the latency would spread over 0–10
+ms, with a median of about 5 ms. On the first run it measured 0.96 ms (BIOS)
+and 1.16 ms (UEFI) in release, and 1.19 ms (UEFI) in debug. These are higher
+than the probe's figures because they include the harness's own thread
+wake-up and regex match.
+
+**Not measured:** latency on physical hardware, where one byte at 115200
+baud takes about 87 µs on the wire each way.
