@@ -108,8 +108,10 @@ or a shared kernel half.
   overflow, writes to `.rodata` and execution from `.data` each fault with a
   report that names the region. The `fault so`, `fault wp` and `fault nx`
   integration tests check this.
-- **The memory phase adds about 1–2 ms to kernel init** in release builds,
-  most of it serial logging at about 10 µs per byte under nested KVM. See
+- **The memory phase adds about 12 ms to kernel init** (release, nested
+  KVM, measured alternately against V0.2 in one session). Its 520 bytes of
+  log output plausibly account for 5–10 ms at the per-byte serial cost seen
+  before. The rest is not broken down yet. See
   [benchmarks.md](../benchmarks.md).
 - **None of the allocators is interrupt-safe or SMP-safe.** That is
   documented in `mm.h`, `vmm.h` and `slab.h`, and V0.4 must address it
