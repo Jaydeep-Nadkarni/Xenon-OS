@@ -48,7 +48,7 @@ LIMINE_VERSION := 12.11.3
 LIMINE_STAMP   := $(LIMINE_DIR)/.xenon-limine-version
 
 KERNEL_SRCS := $(sort $(wildcard kernel/arch/x86_64/*.c kernel/core/*.c \
-                                 kernel/drivers/*.c kernel/lib/*.c))
+                                 kernel/drivers/*.c kernel/lib/*.c kernel/mm/*.c))
 KERNEL_ASM  := $(sort $(wildcard kernel/arch/x86_64/*.S))
 KERNEL_OBJS := $(KERNEL_SRCS:%.c=$(OBJ_DIR)/%.o) $(KERNEL_ASM:%.S=$(OBJ_DIR)/%.o)
 KERNEL_DEPS := $(KERNEL_OBJS:.o=.d)

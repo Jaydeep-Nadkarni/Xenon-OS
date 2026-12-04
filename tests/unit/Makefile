@@ -19,9 +19,10 @@ INPUT_SRCS  := test_input.c $(ROOT)/kernel/drivers/kbd_set1.c \
 MEMMAP_SRCS := test_memmap.c $(ROOT)/kernel/core/memmap.c $(ROOT)/kernel/core/clock.c
 ACPI_SRCS   := test_acpi.c $(ROOT)/kernel/core/acpi.c $(ROOT)/kernel/core/madt.c
 TIMER_SRCS  := test_timer.c $(ROOT)/kernel/core/timer.c
+PMM_SRCS    := test_pmm.c $(ROOT)/kernel/lib/bitmap.c $(ROOT)/kernel/mm/pmm.c
 
 TEST_BINS := $(OUT)/test_format $(OUT)/test_string $(OUT)/test_input $(OUT)/test_memmap \
-             $(OUT)/test_acpi $(OUT)/test_timer
+             $(OUT)/test_acpi $(OUT)/test_timer $(OUT)/test_pmm
 
 .PHONY: all run clean
 all: run
@@ -48,6 +49,10 @@ $(OUT)/test_acpi: $(ACPI_SRCS) test.h | $(OUT)
 $(OUT)/test_timer: $(TIMER_SRCS) test.h | $(OUT)
 	@echo "  HOSTCC  $@"
 	@$(HOSTCC) $(CFLAGS) $(TIMER_SRCS) -o $@
+
+$(OUT)/test_pmm: $(PMM_SRCS) test.h | $(OUT)
+	@echo "  HOSTCC  $@"
+	@$(HOSTCC) $(CFLAGS) $(PMM_SRCS) -o $@
 
 # Kernel string functions are renamed to xn_* so they never shadow libc's.
 $(OUT)/kstring.o: $(ROOT)/kernel/lib/string.c string_rename.h | $(OUT)
